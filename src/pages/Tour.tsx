@@ -224,6 +224,11 @@ export default function Tour() {
               <div className="tour-toolbar" role="toolbar" aria-label="Tour view controls">
                 {eyeMode ? (
                   <>
+                    {t.traveling && (
+                      <button className="hud-btn skip-btn" onClick={() => tourBus.skip()}>
+                        Skip to stop ›
+                      </button>
+                    )}
                     <button className="hud-btn" onClick={prev} aria-label="Previous stop">‹ Prev</button>
                     <button className="hud-btn" onClick={next} aria-label="Next stop">Next ›</button>
                     <button className="hud-btn" aria-pressed={t.eye === 'seated'} onClick={() => useTour.setState({ eye: t.eye === 'seated' ? 'standing' : 'seated' })}>
@@ -246,7 +251,11 @@ export default function Tour() {
                 ) : (
                   <>
                     <button className="hud-btn" onClick={() => go(tourStops[0].id)}>Start guided tour</button>
-                    <button className="hud-btn" aria-pressed={v.layers.roofCutaway} onClick={() => v.setLayer('roofCutaway', !v.layers.roofCutaway)}>Roof cutaway</button>
+                    <button className="hud-btn" aria-pressed={t.labels} onClick={() => useTour.setState({ labels: !t.labels })}>Labels</button>
+                    <button className="hud-btn" aria-pressed={v.layers.roofCutaway} onClick={() => v.setLayer('roofCutaway', !v.layers.roofCutaway)}>
+                      <span className="hide-narrow">Roof cutaway</span>
+                      <span className="show-narrow">Roof</span>
+                    </button>
                   </>
                 )}
                 <button className="hud-btn" onClick={() => useTour.setState({ help: true })} aria-label="Help">?</button>
@@ -277,11 +286,7 @@ export default function Tour() {
               >
                 <span role="status">{t.transition ? `${t.transition}…` : ''}</span>
               </div>
-              {t.traveling && eyeMode && (
-                <button className="hud-btn skip-btn" onClick={() => tourBus.skip()}>
-                  Skip to stop ›
-                </button>
-              )}
+
               {t.help && (
                 <div className="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-h">
                   <div className="modal">

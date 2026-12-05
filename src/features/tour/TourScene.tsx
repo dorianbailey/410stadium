@@ -210,9 +210,9 @@ export function TourHotspots() {
   if (t.mode === 'aerial')
     return (
       <div className="anchor-layer">
-        <ContextLabels show={layers.labels} expansion={layers.expansion} />
+        <ContextLabels show={t.labels} expansion={layers.expansion} />
         {tourStops.map((s, i) => (
-          <Anchor key={s.id} id={`stop:${s.id}`} position={[s.position[0], s.position[1] + (s.floor === 'press' ? 5 : 4), s.position[2]]}>
+          <Anchor key={s.id} id={`stop:${s.id}`} position={[s.position[0], s.position[1] + (s.floor === 'press' ? 5 : 4), s.position[2]]} priority={t.stopId === s.id ? 3 : 2}>
             <button className="stop-hotspot" aria-current={t.stopId === s.id} onClick={() => tourBus.goTo(s.id)} aria-label={`Go to stop ${i + 1}: ${s.name}`} title={s.name}>
               {i + 1}
               {t.stopId === s.id ? ` · ${s.name}` : ''}
@@ -225,7 +225,7 @@ export function TourHotspots() {
   return (
     <div className="anchor-layer">
       {stop.features.map((f, i) => (
-        <Anchor key={stop.id + f.id} id={`feat:${stop.id}:${f.id}`} position={f.at}>
+        <Anchor key={stop.id + f.id} id={`feat:${stop.id}:${f.id}`} position={f.at} priority={2}>
           <button
             className="feature-hotspot"
             aria-label={`Feature ${i + 1}: ${f.label}`}

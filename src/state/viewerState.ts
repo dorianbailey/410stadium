@@ -81,6 +81,7 @@ export interface TourState {
   featureId: string | null;
   transition: string | null; // label of an in-progress transition (e.g., elevator)
   traveling: boolean; // a guided route between stops is in progress
+  labels: boolean; // campus context labels in the tour's aerial view (off by default for immersion)
   message: string | null;
   help: boolean;
   pointerLock: boolean;
@@ -96,6 +97,7 @@ export const useTour = create<TourState>((set) => ({
   featureId: null,
   transition: null,
   traveling: false,
+  labels: false,
   message: null,
   help: false,
   pointerLock: false,

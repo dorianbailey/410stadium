@@ -127,6 +127,10 @@ export class Collector {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0);
     g.rotateX(-Math.PI / 2);
     g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
+    // World-space UVs in meters, so tiled floor textures line up across rooms and doorways.
+    const pos = g.attributes.position;
+    const uv = g.attributes.uv;
+    for (let k = 0; k < pos.count; k++) uv.setXY(k, pos.getX(k), -pos.getZ(k));
     this.add(group, mat, g, order, budget);
   }
 

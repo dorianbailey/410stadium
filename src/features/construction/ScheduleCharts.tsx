@@ -68,17 +68,17 @@ export function Gantt() {
       <details>
         <summary className="small">Table view of the same data</summary>
         <div className="table-wrap">
-          <table>
+          <table className="stack-sm">
             <caption>Planned vs. simulated task dates</caption>
             <thead><tr><th>Task</th><th>Planned</th><th>Simulated start</th><th>Simulated finish</th><th>Environment</th></tr></thead>
             <tbody>
               {r.tasks.map((t, i) => (
                 <tr key={t.id}>
-                  <td>{t.label}</td>
-                  <td>{formatISO(t.plannedStart)} – {formatISO(t.plannedEnd)}</td>
-                  <td>{firstStart(r, i) ? formatISO(firstStart(r, i)!) : '—'}</td>
-                  <td>{firstDone(r, i) ? formatISO(firstDone(r, i)!) : 'after Dec 2031'}</td>
-                  <td>{t.environment} · {t.sensitivity}</td>
+                  <td className="stack-title">{t.label}</td>
+                  <td data-label="Planned">{formatISO(t.plannedStart)} – {formatISO(t.plannedEnd)}</td>
+                  <td data-label="Simulated start">{firstStart(r, i) ? formatISO(firstStart(r, i)!) : '—'}</td>
+                  <td data-label="Simulated finish">{firstDone(r, i) ? formatISO(firstDone(r, i)!) : 'after Dec 2031'}</td>
+                  <td data-label="Environment">{t.environment} · {t.sensitivity}</td>
                 </tr>
               ))}
             </tbody>
@@ -102,7 +102,7 @@ export function WeatherMatrix() {
   const plan = (id: string) => formatISO(TASKS.find((t) => t.id === id)!.plannedEnd);
   return (
     <div className="table-wrap panel">
-      <table>
+      <table className="stack-sm">
         <caption>Proposed schedule under three simulated winters (same scope and price)</caption>
         <thead>
           <tr><th>Weather</th><th className="num">Workdays with exterior work held, 2027–2030</th><th>Grandstands complete (plan {plan('risers')})</th><th>Enclosure complete (plan {plan('walls')})</th><th>Ready to open — testing &amp; staff training done (plan {plan(OPENING_TASK)})</th><th>Closeout complete (plan {plan(CLOSEOUT_TASK)})</th></tr>
@@ -110,12 +110,12 @@ export function WeatherMatrix() {
         <tbody>
           {rows.map((r) => (
             <tr key={r.mode}>
-              <td>{r.mode}</td>
-              <td className="num">{r.held}</td>
-              <td>{r.stands ? formatISO(r.stands) : 'beyond preview'}</td>
-              <td>{r.enclosed ? formatISO(r.enclosed) : 'beyond preview'}</td>
-              <td>{r.ready ? formatISO(r.ready) : 'beyond preview'}</td>
-              <td>{r.closeout ? formatISO(r.closeout) : 'beyond preview'}{r.closeout && r.closeout <= '2030-12-31' ? ' — within the project period' : ' — after December 2030'}</td>
+              <td className="stack-title">{r.mode} winter</td>
+              <td className="num" data-label="Workdays with exterior work held">{r.held}</td>
+              <td data-label={`Grandstands complete (plan ${plan('risers')})`}>{r.stands ? formatISO(r.stands) : 'beyond preview'}</td>
+              <td data-label={`Enclosure complete (plan ${plan('walls')})`}>{r.enclosed ? formatISO(r.enclosed) : 'beyond preview'}</td>
+              <td data-label={`Ready to open (plan ${plan(OPENING_TASK)})`}>{r.ready ? formatISO(r.ready) : 'beyond preview'}</td>
+              <td data-label={`Closeout complete (plan ${plan(CLOSEOUT_TASK)})`}>{r.closeout ? formatISO(r.closeout) : 'beyond preview'}{r.closeout && r.closeout <= '2030-12-31' ? ' — within the project period' : ' — after December 2030'}</td>
             </tr>
           ))}
         </tbody>
@@ -174,16 +174,16 @@ export function SnowChart() {
 export function RiskRegister() {
   return (
     <div className="table-wrap panel">
-      <table>
+      <table className="stack-sm">
         <caption>Winter and delivery risk register (proposed measures, residual uncertainty stated)</caption>
         <thead><tr><th>Risk category</th><th>Proposed mitigation</th><th>Residual uncertainty</th><th>Budget line</th></tr></thead>
         <tbody>
           {RISKS.map((r) => (
             <tr key={r.id}>
-              <td><strong>{r.category}</strong></td>
-              <td>{r.mitigation}</td>
-              <td>{r.residual}</td>
-              <td>{budgetLines.find((b) => b.id === r.budgetId)?.label}</td>
+              <td className="stack-title"><strong>{r.category}</strong></td>
+              <td data-label="Proposed mitigation">{r.mitigation}</td>
+              <td data-label="Residual uncertainty">{r.residual}</td>
+              <td data-label="Budget line">{budgetLines.find((b) => b.id === r.budgetId)?.label}</td>
             </tr>
           ))}
         </tbody>

@@ -29,9 +29,12 @@ export function buildStands(c: Collector) {
       c.beam('structure.steel', 'steel', front, rear, 0.45, order);
       for (const ax of [46, 50, 54, 58]) {
         const top = STAND.walkwayY - 0.45 + (ax - 42) * (STAND.rise / STAND.tread);
-        c.span('structure.steel', 'steel', X(ax) - 0.15, 0.6, z - 0.15, X(ax) + 0.15, top, z + 0.15, order);
+        // Columns start at grade (inside the footing) so they meet the finished floor once footings are covered.
+        c.span('structure.steel', 'steel', X(ax) - 0.15, 0, z - 0.15, X(ax) + 0.15, top, z + 0.15, order);
+        // White base collar where concourse columns meet the floor (installed with the finishes)
+        if (ax === 54 || ax === 58) c.span('interior.finishes', 'baseTrim', X(ax) - 0.24, 0.16, z - 0.24, X(ax) + 0.24, 0.46, z + 0.24, 0.6);
       }
-      c.span('structure.steel', 'steel', X(59.6) - 0.15, 0.6, z - 0.15, X(59.6) + 0.15, REAR_Y + 1.0, z + 0.15, order);
+      c.span('structure.steel', 'steel', X(59.6) - 0.15, 0, z - 0.15, X(59.6) + 0.15, REAR_Y + 1.0, z + 0.15, order);
       c.span('structure.steel', 'steel', X(42) - 0.15, 0.6, z - 0.15, X(42) + 0.15, STAND.walkwayY - 0.45, z + 0.15, order);
     });
     for (const ax of [46, 50, 54, 58, 59.6]) {

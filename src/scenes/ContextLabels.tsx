@@ -6,15 +6,16 @@ interface Label {
   text: string;
   pos: [number, number, number];
   kind: 'site' | 'existing' | 'note' | 'warn';
+  title?: string;
 }
 
 const LABELS: Label[] = [
-  { text: 'Proposed stadium · Behrend Fields, northwestern campus (schematic placement)', pos: [0, 30, -20], kind: 'site' },
-  { text: 'Existing Track & Field, south of the stadium (protected)', pos: [CONTEXT.track.x, 6, CONTEXT.track.z], kind: 'existing' },
-  { text: 'Bayfront Connector (north)', pos: [120, 4, CONTEXT.road.z], kind: 'existing' },
-  { text: 'Adjacent intramural fields (protected)', pos: [152, 4, 40], kind: 'existing' },
-  { text: 'Campus path → Track & Field / main campus', pos: [-62, 3, 120], kind: 'existing' },
-  { text: 'Toward Junker Center & the separate Soccer/Lacrosse Stadium (east) — not this site', pos: [230, 4, 64], kind: 'note' },
+  { text: 'Behrend Fields · proposed stadium', title: 'Northwestern side of campus — schematic placement', pos: [0, 30, -20], kind: 'site' },
+  { text: 'Track & Field (existing)', title: 'Existing track and field facility, south of the stadium — protected', pos: [CONTEXT.track.x, 6, CONTEXT.track.z], kind: 'existing' },
+  { text: 'Bayfront Connector', title: 'North of the site', pos: [120, 4, CONTEXT.road.z], kind: 'existing' },
+  { text: 'Intramural fields', title: 'Adjacent fields — protected', pos: [152, 4, 40], kind: 'existing' },
+  { text: 'Path to main campus', title: 'Campus path toward Track & Field and the main campus', pos: [-62, 3, 120], kind: 'existing' },
+  { text: 'Soccer/Lacrosse Stadium (east) — not this site', title: 'Separate existing stadium near the Junker Center', pos: [230, 4, 64], kind: 'note' },
 ];
 
 /** DOM labels for the schematic campus context (rendered in the viewer overlay). */
@@ -23,8 +24,8 @@ export function ContextLabels({ show, expansion }: { show: boolean; expansion: b
   return (
     <div className="anchor-layer" aria-label="Site labels">
       {LABELS.map((l) => (
-        <Anchor key={l.text} id={`ctx:${l.text}`} position={l.pos} className={`map-label map-label--${l.kind}`}>
-          <span>{l.text}</span>
+        <Anchor key={l.text} id={`ctx:${l.text}`} position={l.pos} className={`map-label map-label--${l.kind}`} priority={l.kind === 'site' ? 1.5 : 1}>
+          <span title={l.title}>{l.text}</span>
         </Anchor>
       ))}
       {expansion && (

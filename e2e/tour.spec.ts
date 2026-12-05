@@ -123,3 +123,28 @@ test.describe('smooth movement (motion enabled)', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 });
+
+test('aerial view keeps markers readable: context labels off by default, overlapping stop markers merged', async ({ page }) => {
+  await page.goto('./#/tour');
+  await waitViewer(page);
+  await page.waitForTimeout(800);
+  await expect(page.locator('.map-label')).toHaveCount(0);
+  const boxes = async () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.anchor')]
+        .filter((e) => (e as HTMLElement).style.visibility === 'visible')
+        .map((e) => e.getBoundingClientRect())
+        .map((r) => [r.left, r.top, r.right, r.bottom]),
+    );
+  const overlaps = (b: number[][]) => b.some((p, i) => b.some((q, j) => j > i && p[0] < q[2] && p[2] > q[0] && p[1] < q[3] && p[3] > q[1]));
+  await expect.poll(async () => (await boxes()).length).toBeGreaterThan(0);
+  expect(overlaps(await boxes())).toBe(false);
+  // Merged markers show how many they stand in for
+  const merged = await page.evaluate(() => [...document.querySelectorAll('.anchor')].some((e) => ((e as HTMLElement).dataset.more ?? '').startsWith('+')));
+  expect(merged).toBe(true);
+  // Labels can be turned on, and still never overlap markers
+  await page.getByRole('button', { name: 'Labels', exact: true }).click();
+  await expect(page.locator('.map-label').first()).toBeAttached();
+  await page.waitForTimeout(500);
+  expect(overlaps(await boxes())).toBe(false);
+});

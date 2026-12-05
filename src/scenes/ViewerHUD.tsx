@@ -18,7 +18,8 @@ export function ViewerHUD({ northRef, chip, onFullscreen, fullscreen, engageOver
     <div className="hud">
       {before}
       <div className="hud-concept" aria-hidden="true">
-        Independent academic concept · not an official JE Dunn or Penn State project
+        <span className="hide-narrow">Independent academic concept · not an official JE Dunn or Penn State project</span>
+        <span className="show-narrow">Academic concept · not official</span>
       </div>
       {chip && <div className="hud-chip">{chip}</div>}
       <div className="hud-north" title="North arrow (model north = up the field toward the Bayfront Connector)">

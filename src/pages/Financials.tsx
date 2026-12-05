@@ -95,7 +95,7 @@ export default function Financials() {
       <section style={{ marginTop: 32 }} aria-labelledby="table-h">
         <h2 id="table-h">Itemized proposal</h2>
         <div className="table-wrap panel">
-          <table>
+          <table className="stack-sm">
             <caption>Proposed allocation (integer US dollars)</caption>
             <thead>
               <tr><th>Category</th><th className="num">Proposed cost</th><th className="num">Share of total</th><th>Main cost drivers</th></tr>
@@ -103,17 +103,17 @@ export default function Financials() {
             <tbody>
               {budgetLines.map((l) => (
                 <tr key={l.id} id={`cat-${l.id}`}>
-                  <td><strong>{l.label}</strong></td>
-                  <td className="num">{formatUSD(l.usd)}</td>
-                  <td className="num">{pct(l.usd, PROPOSED_USD)}%</td>
-                  <td className="small">{budgetDrivers[l.id]}</td>
+                  <td className="stack-title"><strong>{l.label}</strong></td>
+                  <td className="num" data-label="Proposed cost">{formatUSD(l.usd)}</td>
+                  <td className="num" data-label="Share of total">{pct(l.usd, PROPOSED_USD)}%</td>
+                  <td className="small" data-label="Main cost drivers">{budgetDrivers[l.id]}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr><td>Total proposed investment</td><td className="num">{formatUSD(check.total)}</td><td className="num">100%</td><td /></tr>
-              <tr><td>Maximum budget</td><td className="num">{formatUSD(CAP_USD)}</td><td /><td /></tr>
-              <tr><td>Amount below maximum</td><td className="num">{formatUSD(check.headroom)}</td><td className="num">{check.headroomShareOfCap}% of cap</td><td /></tr>
+              <tr><td className="stack-title">Total proposed investment</td><td className="num" data-label="Amount">{formatUSD(check.total)}</td><td className="num" data-label="Share">100%</td><td className="stack-empty" /></tr>
+              <tr><td className="stack-title">Maximum budget</td><td className="num" data-label="Amount">{formatUSD(CAP_USD)}</td><td className="stack-empty" /><td className="stack-empty" /></tr>
+              <tr><td className="stack-title">Amount below maximum</td><td className="num" data-label="Amount">{formatUSD(check.headroom)}</td><td className="num" data-label="Share">{check.headroomShareOfCap}% of cap</td><td className="stack-empty" /></tr>
             </tfoot>
           </table>
         </div>

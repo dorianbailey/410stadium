@@ -129,16 +129,16 @@ export default function WhyJEDunn() {
       <section style={{ marginTop: 40 }} aria-labelledby="phase-h2">
         <h2 id="phase-h2">Proof at every stage of the build</h2>
         <div className="table-wrap panel">
-          <table>
+          <table className="stack-sm">
             <caption>Proposed application of JE Dunn methods by construction phase</caption>
             <thead><tr><th>Stage</th><th>What JE Dunn would do</th><th>Checkpoint</th><th>Source</th></tr></thead>
             <tbody>
               {PHASE_NOTES.map((p) => (
                 <tr key={p.title}>
-                  <td><strong>{p.title}</strong></td>
-                  <td className="small">{p.text}</td>
-                  <td className="small">{p.gate ?? '—'}</td>
-                  <td><SourceLink id={p.sourceId} label="Source" /></td>
+                  <td className="stack-title"><strong>{p.title}</strong></td>
+                  <td className="small" data-label="What JE Dunn would do">{p.text}</td>
+                  <td className="small" data-label="Checkpoint">{p.gate ?? '—'}</td>
+                  <td data-label="Source"><SourceLink id={p.sourceId} label="Source" /></td>
                 </tr>
               ))}
             </tbody>

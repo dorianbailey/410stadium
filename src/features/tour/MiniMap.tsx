@@ -18,6 +18,7 @@ function R({ r, cls, title }: { r: Rect; cls: string; title?: string }) {
 export function MiniMap() {
   const t = useTour();
   const [floor, setFloor] = useState<Level | 'auto'>('auto');
+  const [open, setOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia('(max-width: 860px)').matches);
   const marker = useRef<SVGGElement>(null);
   const shown: Level = floor === 'auto' ? t.level : floor;
 
@@ -37,7 +38,10 @@ export function MiniMap() {
   }, [floor]);
 
   return (
-    <div className="minimap" aria-label="Floor plan mini-map">
+    <div className={`minimap ${open ? '' : 'minimap--closed'}`} aria-label="Floor plan mini-map">
+      <button className="minimap-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {open ? 'Hide map' : 'Map'}
+      </button>
       <svg viewBox={`${VB[0]} ${VB[1]} ${VB[2] - VB[0]} ${VB[3] - VB[1]}`} role="img" aria-label={`Mini-map, ${shown} level. North is up.`}>
         <style>{`
           .mm-field{fill:#3f8a3e} .mm-pitch{fill:none;stroke:#fff;stroke-width:.5}

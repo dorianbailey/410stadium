@@ -3,6 +3,7 @@
 // budget-category highlighting and a coordination (MEP) view dimmer.
 
 import * as THREE from 'three';
+import { floorTexture } from './textures';
 import type { BudgetId } from '../../domain/types';
 
 export const BUDGET_INDEX: Record<BudgetId, number> = {
@@ -36,6 +37,8 @@ export interface MatSpec {
   side?: THREE.Side;
   shadow?: boolean; // receives shadows (exterior only, so interiors stay lit)
   map?: THREE.Texture;
+  /** Lazily created texture (canvas textures need a browser, so they are not built at import). */
+  mapFn?: () => THREE.Texture;
   dimExempt?: boolean;
 }
 
@@ -89,8 +92,10 @@ export const MATS: Record<string, MatSpec> = {
   fire: { color: '#c8322b', roughness: 0.4, dimExempt: true },
   trench: { color: '#4a3a2b', roughness: 1, exterior: true },
   // Interiors (no snow, no shadow reception so rooms read as artificially lit)
-  concourseFloor: { color: '#a9a7a1', roughness: 0.75 },
-  tileFloor: { color: '#d3d6d9', roughness: 0.4 },
+  // Public floors: light blue with white joints, clearly different from walls, columns and soffits.
+  concourseFloor: { color: '#ffffff', roughness: 0.55, mapFn: () => floorTexture('#9ec6e8', '#f8fbff', 2.4, 0.05, 11) },
+  tileFloor: { color: '#ffffff', roughness: 0.4, mapFn: () => floorTexture('#b4d4ee', '#ffffff', 0.6, 0.012, 23) },
+  baseTrim: { color: '#f7f9fb', roughness: 0.5 },
   quarryFloor: { color: '#9d5a49', roughness: 0.6 },
   sealedConcrete: { color: '#9ea1a3', roughness: 0.6 },
   rubberFloor: { color: '#2d3541', roughness: 0.9 },
@@ -188,7 +193,7 @@ export function material(key: string, group: string, gu: GroupUniforms): THREE.M
     opacity: spec.opacity ?? 1,
     side: spec.side ?? THREE.FrontSide,
     depthWrite: !spec.transparent,
-    map: spec.map ?? null,
+    map: spec.map ?? spec.mapFn?.() ?? null,
   });
   m.name = ck;
   patch(m, gu, spec, false);

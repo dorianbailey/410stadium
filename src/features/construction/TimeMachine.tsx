@@ -70,6 +70,7 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
   const [fullscreen, setFullscreen] = useState(false);
   const engaged = variant === 'full' || v.engaged;
   const lowPower = isLowPower();
+  const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
   const state = useMemo(
     () => sceneStateFrom(snapshot, { compare: v.compare, showPrecip: v.showPrecip, layers: v.layers, highlightBudget: v.highlightBudget }),
@@ -148,8 +149,8 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
               engageOverlay={
                 !engaged ? (
                   <button className="engage-btn" onClick={() => v.set({ engaged: true })}>
-                    <span>Click to explore in 3D</span>
-                    <small>Drag to orbit · scroll or pinch to zoom · Esc to release</small>
+                    <span>{coarse ? 'Tap to explore in 3D' : 'Click to explore in 3D'}</span>
+                    <small>{coarse ? 'Drag to orbit · pinch to zoom' : 'Drag to orbit · scroll or pinch to zoom · Esc to release'}</small>
                   </button>
                 ) : null
               }

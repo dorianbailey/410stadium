@@ -21,6 +21,34 @@ function toTex(c: HTMLCanvasElement, repeat = false): THREE.CanvasTexture {
   return t;
 }
 
+/**
+ * Floor finish that repeats every `size` meters (UVs on floor planes are world meters): a light
+ * base color with faint mottling and white joints, so walls and columns read clearly against it.
+ */
+export function floorTexture(base: string, joint: string, size: number, jointM = 0.04, seed = 7): THREE.CanvasTexture {
+  const px = 256;
+  const [c, g] = canvas(px, px);
+  g.fillStyle = base;
+  g.fillRect(0, 0, px, px);
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${0.04 + rnd() * 0.05})` : `rgba(20,50,90,${0.02 + rnd() * 0.03})`;
+    const r = 2 + rnd() * 6;
+    g.fillRect(rnd() * px, rnd() * px, r, r);
+  }
+  const j = Math.max(2, (jointM / size) * px);
+  g.fillStyle = joint;
+  // half a joint on each edge so neighbouring repeats form one full joint
+  g.fillRect(0, 0, px, j / 2);
+  g.fillRect(0, px - j / 2, px, j / 2);
+  g.fillRect(0, 0, j / 2, px);
+  g.fillRect(px - j / 2, 0, j / 2, px);
+  const t = toTex(c, true);
+  t.repeat.set(1 / size, 1 / size);
+  return t;
+}
+
 export interface SignOpts {
   bg?: string;
   fg?: string;

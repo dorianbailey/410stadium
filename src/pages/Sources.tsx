@@ -61,7 +61,7 @@ export default function Sources() {
       <section style={{ marginTop: 24 }} aria-labelledby="reg-h">
         <h2 id="reg-h">Source register</h2>
         <div className="table-wrap panel">
-          <table>
+          <table className="stack-sm">
             <thead><tr><th>Source</th><th>Used for</th></tr></thead>
             <tbody>
               {SOURCES.map((s) => (
@@ -71,7 +71,7 @@ export default function Sources() {
                     <br />
                     <span className="tiny muted">{s.publisher}</span>
                   </td>
-                  <td className="small">{s.use}</td>
+                  <td className="small" data-label="Used for">{s.use}</td>
                 </tr>
               ))}
             </tbody>
