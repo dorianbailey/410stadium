@@ -9,6 +9,8 @@ test('deep link sets month and weather; invalid params fall back; legacy schedul
   await expect(page).not.toHaveURL(/scenario=/);
   await expect(page.getByRole('button', { name: /Written proposal|Four-year concept/ })).toHaveCount(0);
   await expect(page.locator('.tm-caption').first()).toContainText('Proposed schedule: January 2027 – December 2030');
+  // The construction view doesn't tag the stadium itself; it's the subject on screen.
+  await expect(page.getByText('Behrend Fields · proposed stadium')).toHaveCount(0);
   await page.goto('./#/construction?m=999&weather=sunny');
   await waitViewer(page);
   const v = await page.getByRole('slider', { name: 'Construction month' }).inputValue();

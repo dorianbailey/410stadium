@@ -27,6 +27,10 @@ function useUrlState() {
   const key = params.toString();
   // Apply URL → state whenever the query changes (also for same-route navigation).
   useEffect(() => {
+    // During fast scrubbing, a render can still carry a query this hook already replaced.
+    // Only apply the query the address bar actually shows, so a stale echo can't rewind the month.
+    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '').toString();
+    if (live !== key) return;
     const s = useViewer.getState();
     const m = Number(params.get('m'));
     const w = params.get('weather') as WeatherMode | null;
@@ -185,7 +189,7 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
           overlay={
             <ViewerHUD
               northRef={north}
-              before={<ContextLabels show={v.layers.labels} expansion={v.layers.expansion} />}
+              before={<ContextLabels show={v.layers.labels} expansion={v.layers.expansion} siteLabel={false} />}
               chip={
                 <>
                   <strong>{v.compare === 'completed' ? 'Completed design' : v.compare === 'existing' ? 'Existing site (before)' : formatMonthIndex(v.month)}</strong>

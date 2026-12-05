@@ -18,12 +18,17 @@ const LABELS: Label[] = [
   { text: 'Soccer/Lacrosse Stadium (east) — not this site', title: 'Separate existing stadium near the Junker Center', pos: [230, 4, 64], kind: 'note' },
 ];
 
-/** DOM labels for the schematic campus context (rendered in the viewer overlay). */
-export function ContextLabels({ show, expansion }: { show: boolean; expansion: boolean }) {
+/**
+ * DOM labels for the schematic campus context (rendered in the viewer overlay).
+ * `siteLabel` controls the "Behrend Fields · proposed stadium" tag: the construction
+ * view leaves it out (the stadium is already the subject on screen); the tour keeps it.
+ */
+export function ContextLabels({ show, expansion, siteLabel = true }: { show: boolean; expansion: boolean; siteLabel?: boolean }) {
   if (!show) return null;
+  const labels = siteLabel ? LABELS : LABELS.filter((l) => l.kind !== 'site');
   return (
-    <div className="anchor-layer" aria-label="Site labels">
-      {LABELS.map((l) => (
+    <div className="anchor-layer" role="group" aria-label="Site labels">
+      {labels.map((l) => (
         <Anchor key={l.text} id={`ctx:${l.text}`} position={l.pos} className={`map-label map-label--${l.kind}`} priority={l.kind === 'site' ? 1.5 : 1}>
           <span title={l.title}>{l.text}</span>
         </Anchor>

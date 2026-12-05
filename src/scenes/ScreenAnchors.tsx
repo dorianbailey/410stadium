@@ -2,6 +2,7 @@
 // the page's accessibility tree and React tree) positioned each frame from 3D points.
 // Anchors given a priority are decluttered: where two would overlap on screen, the higher
 // priority (then the nearer) one stays and shows a "+N" count; the others are hidden.
+// Prioritized anchors that would be clipped by the viewer's edge are hidden too.
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -71,6 +72,11 @@ export function AnchorProjector() {
     const placed: { r: [number, number, number, number]; a: AnchorRec; more: number }[] = [];
     for (const it of items) {
       const r: [number, number, number, number] = [it.sx - it.a.w / 2 - PAD, it.sy - it.a.h / 2 - PAD, it.sx + it.a.w / 2 + PAD, it.sy + it.a.h / 2 + PAD];
+      // A label that would be cut off by the viewer's edge is hidden rather than shown half-visible.
+      if (r[0] + PAD < 0 || r[2] - PAD > size.width || r[1] + PAD < 0 || r[3] - PAD > size.height) {
+        it.a.el!.style.visibility = 'hidden';
+        continue;
+      }
       const hit = placed.find((p) => r[0] < p.r[2] && r[2] > p.r[0] && r[1] < p.r[3] && r[3] > p.r[1]);
       if (hit) {
         it.a.el!.style.visibility = 'hidden';
