@@ -92,6 +92,12 @@ export default function Tour() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+  // Same-page navigation to a different ?stop= (e.g. typed or linked while on the tour).
+  const stopParam = params.get('stop');
+  useEffect(() => {
+    if (!ready || !linkApplied.current || !stopParam) return;
+    if (stopParam !== useTour.getState().stopId && stopById(stopParam) && tourBus.ready) tourBus.goTo(stopParam);
+  }, [stopParam, ready]);
   // Reflect the selected stop in the URL.
   useEffect(() => {
     if (!ready || !linkApplied.current) return;

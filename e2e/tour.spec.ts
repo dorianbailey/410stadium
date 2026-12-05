@@ -34,17 +34,21 @@ test('walk mode moves with the keyboard, is blocked by walls, Escape exits to ae
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.locator('.tour-stage').focus();
   const pose0 = await page.evaluate(() => ({ ...(window as unknown as { __livePose: { x: number; z: number } }).__livePose }));
+  // Hold W until the camera has moved (software-rendered CI can run at very low frame rates).
   await page.keyboard.down('w');
-  await page.waitForTimeout(1200);
+  await expect
+    .poll(async () => {
+      const p = await page.evaluate(() => ({ ...(window as unknown as { __livePose: { x: number; z: number } }).__livePose }));
+      return Math.hypot(p.x - pose0.x, p.z - pose0.z);
+    }, { timeout: 30_000 })
+    .toBeGreaterThan(0.5);
   await page.keyboard.up('w');
-  const pose1 = await page.evaluate(() => ({ ...(window as unknown as { __livePose: { x: number; z: number } }).__livePose }));
-  expect(Math.hypot(pose1.x - pose0.x, pose1.z - pose0.z)).toBeGreaterThan(0.5);
   // Turn to face the west wall (yaw = +90°) and walk into it for several seconds: x must stay inside the concourse.
   await page.evaluate(() => (window as unknown as { __tourGo: (id: string) => void }).__tourGo('history'));
   await page.waitForTimeout(600);
   await page.locator('.tour-stage').focus();
   await page.keyboard.down('a');
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(4000);
   await page.keyboard.up('a');
   const pose2 = await page.evaluate(() => ({ ...(window as unknown as { __livePose: { x: number; z: number } }).__livePose }));
   expect(pose2.x).toBeGreaterThan(-60.05);

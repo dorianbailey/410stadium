@@ -47,7 +47,11 @@
 - NOT TESTED — Real-GPU browser smoke test, Safari/WebKit, Firefox (only headless Chromium with software WebGL was available in this environment). Please open the live URL once in your own browser before presenting.
 
 ## Deployment
-Recorded in the final delivery message after the GitHub Pages workflow ran and the live URL was opened.
+- Repository: https://github.com/dorianbailey/410stadium (public). Pages source: GitHub Actions.
+- Live URL: **https://dorianbailey.github.io/410stadium/** — opened and verified after deployment.
+- Real-GPU smoke test on the live URL (Claude desktop app browser, Chromium 156, Apple M5 GPU via ANGLE/Metal): home page and time machine ready, model generated in 81 ms, tour deep link `#/tour?stop=press` resolved, no console errors. Frame rate was not measurable because the browser pane was hidden (Chrome pauses animation frames for hidden pages).
+- CI history: run #1 deployed successfully; its separate browser-test job found a tour reload race (fixed in `dedfd4b`). Run #2 deployed; its browser-test job failed one keyboard-walk test because the CI runner renders at about 1 fps in software (fixed by a frame-rate-tolerant walk step and test). The deploy job never depends on the browser-test job.
+- Mid-width tour layout (861–1280 px) and same-page `?stop=` changes were fixed after live review.
 
 ## Evidence
 Screenshots in `docs/screenshots/` (desktop home, mobile home, existing site, heavy winter, coordination view, written baseline, and eye-level renders of the home/visitor locker rooms, west grandstand, press box, concessions and field).

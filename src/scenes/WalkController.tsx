@@ -197,7 +197,7 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
 
   useFrame((_, dtRaw) => {
     if (!active) return;
-    const dt = Math.min(0.05, dtRaw);
+    const dt = Math.min(0.1, dtRaw); // collision sub-steps at 0.15 m, so larger steps stay wall-safe
     eye.current += (eyeHeight - eye.current) * Math.min(1, dt * 6);
     const k = keys.current;
     const P = pose.current;

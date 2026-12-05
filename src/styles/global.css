@@ -1824,6 +1824,27 @@ figure.snow-chart {
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+@media (max-width: 1280px) and (min-width: 861px) {
+  .tour-layout {
+    grid-template-columns: 280px 1fr;
+  }
+  .tour-toolbar {
+    left: 12px;
+    right: 64px;
+    transform: none;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .stop-card {
+    top: 112px;
+    width: min(340px, calc(100% - 24px));
+    max-height: calc(100% - 190px);
+  }
+  .minimap {
+    top: 112px;
+    width: 180px;
+  }
+}
 @media (max-width: 860px) {
   .tour-layout {
     grid-template-columns: 1fr;
