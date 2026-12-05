@@ -2,7 +2,7 @@
 
 An interactive classroom sales proposal: **JE Dunn Construction** presenting a 3,000–5,000-seat multi-sport stadium at Behrend Fields, on the northwestern side of campus, to **Penn State Behrend** (the buyer, played by the professor). Construction runs January 2027 through December 2030 with a target opening in Fall 2030, for a fixed proposed price of $43.5 million including a $3.5 million contingency. Independent academic project — not an official JE Dunn bid, Penn State project, endorsement or signed agreement.
 
-**Live site:** https://dorianbailey.github.io/410stadium/
+**Live site:** https://410stadium.com/ (the original address, https://dorianbailey.github.io/410stadium/, redirects there)
 
 ## What it does
 
