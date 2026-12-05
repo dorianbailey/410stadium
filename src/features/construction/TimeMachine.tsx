@@ -15,15 +15,12 @@ import { formatISO, formatMonthIndex } from '../../domain/calendar';
 import { dayCondition } from '../../domain/weather';
 import { dominantGroup, phaseFor } from './phase';
 import { ViewerHUD } from '../../scenes/ViewerHUD';
-import type { ScenarioId, WeatherMode } from '../../domain/types';
+import type { WeatherMode } from '../../domain/types';
 import type { StadiumModel } from '../../scenes/StadiumModel';
 import { ALL_GROUPS } from '../../domain/schedule';
 import type { GroupId } from '../../domain/types';
 
-const SCEN: Record<string, ScenarioId> = { concept: 'concept-four-year', baseline: 'proposal-baseline' };
-const SCEN_R: Record<ScenarioId, string> = { 'concept-four-year': 'concept', 'proposal-baseline': 'baseline' };
-
-/** Read & write ?scenario=&m=&weather=&coord=&focus= so states are deep-linkable. Invalid values fall back. */
+/** Read & write ?m=&weather=&coord=&focus= so states are deep-linkable. Invalid values fall back. */
 function useUrlState() {
   const [params, setParams] = useSearchParams();
   const st = useViewer();
@@ -31,11 +28,9 @@ function useUrlState() {
   // Apply URL → state whenever the query changes (also for same-route navigation).
   useEffect(() => {
     const s = useViewer.getState();
-    const sc = SCEN[params.get('scenario') ?? ''];
     const m = Number(params.get('m'));
     const w = params.get('weather') as WeatherMode | null;
     const patch: Partial<typeof s> = {};
-    if (sc && sc !== s.scenario) patch.scenario = sc;
     if (params.has('m') && Number.isInteger(m) && m >= 0 && m <= 47 && m !== s.month) patch.month = m;
     if (w && ['normal', 'heavy', 'mild'].includes(w) && w !== s.weather) patch.weather = w;
     if (params.get('coord') === '1' && !s.layers.coordination) patch.layers = { ...s.layers, coordination: true, roofCutaway: true };
@@ -53,14 +48,14 @@ function useUrlState() {
     if (cur.playing) return;
     const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
     const next = new URLSearchParams(live);
-    next.set('scenario', SCEN_R[cur.scenario]);
+    next.delete('scenario'); // there is a single proposed schedule; drop the legacy parameter
     next.set('m', String(cur.month));
     next.set('weather', cur.weather);
     if (cur.layers.coordination) next.set('coord', '1');
     else next.delete('coord');
     if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [st.scenario, st.month, st.weather, st.layers.coordination, st.playing]);
+  }, [st.month, st.weather, st.layers.coordination, st.playing]);
 }
 
 export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
@@ -82,8 +77,8 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
   );
   const cond = dayCondition(snapshot.weather);
   const lightingCond = !v.showPrecip ? (cond === 'rain' ? 'overcast' : 'clear') : cond === 'heavy-snow' ? 'storm' : cond === 'snow' ? 'snow' : cond === 'rain' ? 'rain' : snapshot.weather.snowDepthIn > 1 || snapshot.weather.groundWet ? 'overcast' : 'clear';
-  const phase = phaseFor(v.scenario, v.month);
-  const dom = dominantGroup(v.scenario, snapshot);
+  const phase = phaseFor(v.month);
+  const dom = dominantGroup(snapshot);
 
   // Camera requests from the store (presets / construction focus)
   const modelRef = useRef<StadiumModel | null>(null);
@@ -175,7 +170,7 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
         </ViewerShell>
       </div>
       <p className="tm-caption">
-        Illustrative four-year physical construction scenario, 2027–2030. Written proposal baseline: Fall 2029–Fall 2030. Switch scenarios to compare. Dates, weather and costs are conceptual.
+        Proposed four-year construction schedule: January 2027 through December 2030, with a target opening in Fall 2030 and closeout by year-end. Month-level sequencing, simulated weather and the 3D model are illustrative.
       </p>
       <TimelineControls result={result} snapshot={snapshot} variant={variant} />
       <div className="tm-panels">
@@ -184,8 +179,8 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
       </div>
       {variant === 'hero' && (
         <p className="tm-more">
-          <Link className="btn btn--ghost" to={`/construction?scenario=${SCEN_R[v.scenario]}&m=${v.month}&weather=${v.weather}`}>
-            Open the full construction view: weather methodology, schedule comparison and risk register →
+          <Link className="btn btn--ghost" to={`/construction?m=${v.month}&weather=${v.weather}`}>
+            Open the full construction view: year-by-year schedule, weather methodology and risk register →
           </Link>
         </p>
       )}

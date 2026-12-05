@@ -1,18 +1,47 @@
 // Eye-level navigation: keyboard/touch walking, drag-to-look, optional pointer lock,
-// click-to-move along validated A* paths, and guided path following between tour stops.
+// click-to-move along validated A* paths, guided transfers between tour stops (routeFollower.ts),
+// and the smooth descent from the aerial view to eye level.
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { findPath, surfaceFrom, tryMove, type PathPoint } from './navGraph';
-import { livePose, useTour, walkInput } from '../state/viewerState';
+import { findPath, surfaceFrom, tryMove } from './navGraph';
+import { livePose, setVeil, useTour, walkInput } from '../state/viewerState';
 import type { Level } from './layout';
+import { GUIDE, guidedCruise, planRoute, skipRoute, stepRoute, walkedLength, type Route } from './routeFollower';
 
 export interface WalkHandle {
   setPose: (x: number, y: number, z: number, lookAt: THREE.Vector3) => void;
-  walkTo: (x: number, y: number, z: number, lookAt: THREE.Vector3 | null, speed?: number) => Promise<boolean>;
+  /** Guided transfer along a validated route; resolves true on arrival, false if interrupted. */
+  walkTo: (x: number, y: number, z: number, lookAt: THREE.Vector3 | null) => Promise<boolean>;
+  /** Smooth descent from wherever the camera is (aerial) to an eye-level pose; indoor stops end with a fade. */
+  flyIn: (x: number, y: number, z: number, lookAt: THREE.Vector3, indoor: boolean, label: string) => Promise<void>;
+  /** Turn smoothly to face a point. */
+  lookAt: (p: THREE.Vector3) => void;
+  /** Finish the current transfer behind a short fade. */
+  skip: () => void;
   pose: () => { x: number; y: number; z: number; yaw: number; pitch: number };
 }
+
+interface Flight {
+  t: number;
+  dur: number;
+  p0: THREE.Vector3;
+  c1: THREE.Vector3;
+  c2: THREE.Vector3;
+  p1: THREE.Vector3;
+  q0: THREE.Quaternion;
+  q1: THREE.Quaternion;
+  end: { x: number; y: number; z: number; yaw: number; pitch: number };
+  indoor: boolean;
+  label: string;
+  fadeT: number;
+  resolve: () => void;
+}
+
+const EYE_NEAR = 0.15; // the body keeps ≥0.3 m from walls, so a short near plane never clips them
+const EYE_FAR = 3000; // beyond the sky dome
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 interface Props {
   active: boolean;
@@ -34,29 +63,57 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
   const { camera, gl } = useThree();
   const pose = useRef({ x: -50, y: 0, z: 54, yaw: 0, pitch: 0 });
   const keys = useRef(new Set<string>());
-  const path = useRef<{ pts: PathPoint[]; i: number; speed: number; look: THREE.Vector3 | null; resolve: (ok: boolean) => void } | null>(null);
+  const path = useRef<{ route: Route; look: THREE.Vector3 | null; guided: boolean; resolve: (ok: boolean) => void; label: string | null } | null>(null);
+  const flight = useRef<Flight | null>(null);
   const lookTarget = useRef<{ yaw: number; pitch: number } | null>(null);
   const eye = useRef(eyeHeight);
-  const fade = useRef(0);
+  const camY = useRef<number | null>(null);
   const setTour = useTour((s) => s.set);
+
+  // Eye level needs a short near plane; restore the aerial settings when walk mode ends.
+  useEffect(() => {
+    if (!active) return;
+    const cam = camera as THREE.PerspectiveCamera;
+    const prev = { near: cam.near, far: cam.far };
+    cam.near = EYE_NEAR;
+    cam.far = EYE_FAR;
+    cam.updateProjectionMatrix();
+    return () => {
+      cam.near = prev.near;
+      cam.far = prev.far;
+      cam.updateProjectionMatrix();
+      setVeil(0);
+    };
+  }, [active, camera]);
+
+  function endRoute(ok: boolean) {
+    const pf = path.current;
+    if (!pf) return;
+    path.current = null;
+    setVeil(0);
+    useTour.setState({ traveling: false, transition: null });
+    pf.resolve(ok);
+  }
 
   useImperativeHandle(ref, () => ({
     setPose: (x, y, z, look) => {
+      endRoute(false);
+      flight.current = null;
       pose.current.x = x;
       pose.current.y = y;
       pose.current.z = z;
+      camY.current = null;
       const d = new THREE.Vector3(look.x - x, look.y - (y + eye.current), look.z - z);
       pose.current.yaw = Math.atan2(-d.x, -d.z);
       pose.current.pitch = Math.max(-PITCH, Math.min(PITCH, Math.atan2(d.y, Math.hypot(d.x, d.z))));
-      path.current?.resolve(false);
-      path.current = null;
+      lookTarget.current = null;
     },
-    walkTo: (x, y, z, look, speed = WALK) =>
+    walkTo: (x, y, z, look) =>
       new Promise<boolean>((resolve) => {
+        endRoute(false);
+        flight.current = null;
         const p = findPath(pose.current, { x, y, z });
-        path.current?.resolve(false);
         if (!p) {
-          path.current = null;
           resolve(false);
           return;
         }
@@ -65,12 +122,47 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
           pose.current.x = last.x;
           pose.current.y = last.y;
           pose.current.z = last.z;
+          camY.current = null;
           if (look) lookAtPoint(look, true);
           resolve(true);
           return;
         }
-        path.current = { pts: p, i: 1, speed, look, resolve };
+        lookTarget.current = null;
+        path.current = { route: planRoute(p, guidedCruise(walkedLength(p)), { compress: true }), look, guided: true, resolve, label: null };
+        useTour.setState({ traveling: true });
       }),
+    flyIn: (x, y, z, look, indoor, label) =>
+      new Promise<void>((resolve) => {
+        endRoute(false);
+        const eyeY = y + eye.current;
+        const d = new THREE.Vector3(look.x - x, look.y - eyeY, look.z - z);
+        const end = { x, y, z, yaw: Math.atan2(-d.x, -d.z), pitch: Math.max(-PITCH, Math.min(PITCH, Math.atan2(d.y, Math.hypot(d.x, d.z)))) };
+        if (reducedMotion) {
+          Object.assign(pose.current, end);
+          camY.current = null;
+          resolve();
+          return;
+        }
+        // Outdoor stops: descend all the way to eye level. Indoor stops: stop above the roof line,
+        // then fade inside, so the camera never flies through a roof or wall.
+        const back = new THREE.Vector3(-d.x, 0, -d.z).normalize();
+        const p1 = indoor ? new THREE.Vector3(x + back.x * 14, eyeY + 16, z + back.z * 14) : new THREE.Vector3(x, eyeY, z);
+        const p0 = camera.position.clone();
+        const lookPt = indoor ? new THREE.Vector3(x, y + 2, z) : look.clone();
+        const m = new THREE.Matrix4().lookAt(p1, lookPt, new THREE.Vector3(0, 1, 0));
+        const q1 = new THREE.Quaternion().setFromRotationMatrix(m);
+        const c1 = p0.clone().lerp(p1, 0.35);
+        c1.y = Math.max(p0.y, p1.y + 18);
+        const c2 = p1.clone().addScaledVector(back, indoor ? 6 : 10);
+        c2.y = p1.y + (indoor ? 6 : 9);
+        const dur = THREE.MathUtils.clamp(p0.distanceTo(p1) / 45, 1.8, 3.4);
+        flight.current = { t: 0, dur, p0, c1, c2, p1, q0: camera.quaternion.clone(), q1, end, indoor, label, fadeT: 0, resolve };
+        useTour.setState({ traveling: true });
+      }),
+    lookAt: (p) => lookAtPoint(p, !!reducedMotion),
+    skip: () => {
+      if (path.current) skipRoute(path.current.route);
+    },
     pose: () => ({ ...pose.current }),
   }));
 
@@ -98,10 +190,7 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift', 'q', 'e'].includes(k)) {
         keys.current.add(k);
         if (k.startsWith('arrow')) e.preventDefault();
-        if (path.current) {
-          path.current.resolve(false);
-          path.current = null;
-        }
+        if (path.current && !path.current.guided) endRoute(false);
       }
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -178,8 +267,8 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
         return;
       }
       setTour({ message: null });
-      path.current?.resolve(false);
-      path.current = { pts: p, i: 1, speed: WALK * 1.6, look: null, resolve: () => undefined };
+      endRoute(false);
+      path.current = { route: planRoute(p, 1.6), look: null, guided: false, resolve: () => undefined, label: null };
     };
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointermove', onMove);
@@ -199,85 +288,103 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
     if (!active) return;
     const dt = Math.min(0.1, dtRaw); // collision sub-steps at 0.15 m, so larger steps stay wall-safe
     eye.current += (eyeHeight - eye.current) * Math.min(1, dt * 6);
-    const k = keys.current;
     const P = pose.current;
+
+    // Descent from the aerial view (camera driven directly; the pose is applied on landing).
+    const f = flight.current;
+    if (f) {
+      if (f.t < 1) {
+        f.t = Math.min(1, f.t + dt / f.dur);
+        const e = ease(f.t);
+        const u = 1 - e;
+        camera.position.set(0, 0, 0)
+          .addScaledVector(f.p0, u * u * u)
+          .addScaledVector(f.c1, 3 * u * u * e)
+          .addScaledVector(f.c2, 3 * u * e * e)
+          .addScaledVector(f.p1, e * e * e);
+        camera.quaternion.slerpQuaternions(f.q0, f.q1, ease(Math.min(1, f.t * 1.15)));
+        if (f.t >= 1 && !f.indoor) {
+          Object.assign(P, f.end);
+          camY.current = null;
+        }
+      }
+      if (f.t >= 1) {
+        if (f.indoor) {
+          // Fade in, move inside, fade out.
+          f.fadeT += dt;
+          const F = 0.35;
+          if (f.fadeT < F) setVeil(f.fadeT / F);
+          else {
+            if (P.x !== f.end.x || P.z !== f.end.z || P.y !== f.end.y) {
+              Object.assign(P, f.end);
+              camY.current = null;
+              useTour.setState({ transition: f.label });
+            }
+            setVeil(Math.max(0, 1 - (f.fadeT - F - 0.25) / F));
+          }
+          if (f.fadeT < 2 * F + 0.25) return;
+        }
+        flight.current = null;
+        setVeil(0);
+        useTour.setState({ traveling: false, transition: null });
+        f.resolve();
+      } else {
+        livePose.eye = false;
+        return;
+      }
+    }
+
+    const k = keys.current;
     // Turning (Q/E or on-screen buttons)
     const turn = (k.has('q') ? 1 : 0) - (k.has('e') ? 1 : 0) + walkInput.turn;
     P.yaw += turn * dt * 1.4;
-    // Manual movement
+    // Manual movement (slower on stairs and ramps)
     const fwd = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0) + walkInput.forward;
     const str = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0) + walkInput.strafe;
     const arrowTurn = (k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0);
     P.yaw += arrowTurn * dt * 1.6;
     if (fwd || str) {
+      if (path.current) endRoute(false);
       const sp = (k.has('shift') ? RUN : WALK) * dt;
       const sin = Math.sin(P.yaw);
       const cos = Math.cos(P.yaw);
       const dx = (-sin * fwd + cos * str) * sp;
       const dz = (-cos * fwd - sin * str) * sp;
-      const r = tryMove(P, dx, dz);
+      let r = tryMove(P, dx, dz);
+      const run = Math.hypot(r.x - P.x, r.z - P.z);
+      if (run > 1e-4 && Math.abs(r.y - P.y) / run > 0.05) r = tryMove(P, dx * 0.55, dz * 0.55); // stairs and ramps
       P.x = r.x;
       P.y = r.y;
       P.z = r.z;
-      if (path.current) {
-        path.current.resolve(false);
-        path.current = null;
-      }
     }
-    // Path following
+
+    // Route following (guided transfers and click-to-move)
     const pf = path.current;
     if (pf) {
-      const target = pf.pts[pf.i];
-      if (target.link && fade.current === 0) {
-        fade.current = 0.0001;
-        setTour({ transition: target.link });
+      const res = stepRoute(pf.route, P, dt);
+      if (res.veil !== null) setVeil(res.veil);
+      if (res.label !== pf.label) {
+        pf.label = res.label;
+        useTour.setState({ transition: res.label });
       }
-      if (fade.current > 0) {
-        fade.current += dt;
-        if (fade.current > 0.9) {
-          P.x = target.x;
-          P.y = target.y;
-          P.z = target.z;
-          pf.i++;
-          fade.current = 0;
-          setTour({ transition: null });
-        }
-      } else {
-        const dx = target.x - P.x;
-        const dz = target.z - P.z;
-        const dist = Math.hypot(dx, dz);
-        const step = pf.speed * dt;
-        if (dist <= step) {
-          P.x = target.x;
-          P.y = target.y;
-          P.z = target.z;
-          pf.i++;
-        } else {
-          P.x += (dx / dist) * step;
-          P.z += (dz / dist) * step;
-          const s = surfaceFrom(P.x, P.z, P.y);
-          if (s) P.y = s.y;
-          const wantYaw = Math.atan2(-dx, -dz);
-          let dy = wantYaw - P.yaw;
-          dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-          P.yaw += dy * Math.min(1, dt * 3);
-          P.pitch += (-0.05 - P.pitch) * Math.min(1, dt * 2);
-        }
-      }
-      if (pf.i >= pf.pts.length) {
-        path.current = null;
+      if (pf.route.phase === 'ride' || pf.route.phase === 'jump') camY.current = null;
+      if (res.done) {
         if (pf.look) lookAtPoint(pf.look, false);
-        pf.resolve(true);
+        endRoute(true);
       }
     }
+
     if (lookTarget.current) {
-      let dy = lookTarget.current.yaw - P.yaw;
-      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      P.yaw += dy * Math.min(1, dt * 3);
+      const dy = Math.atan2(Math.sin(lookTarget.current.yaw - P.yaw), Math.cos(lookTarget.current.yaw - P.yaw));
+      const lim = GUIDE.maxTurn * dt;
+      P.yaw += Math.max(-lim, Math.min(lim, dy * Math.min(1, dt * 4)));
       P.pitch += (lookTarget.current.pitch - P.pitch) * Math.min(1, dt * 3);
-      if (Math.abs(dy) < 0.002) lookTarget.current = null;
+      if (Math.abs(dy) < 0.004 && Math.abs(lookTarget.current.pitch - P.pitch) < 0.004) lookTarget.current = null;
     }
-    camera.position.set(P.x, P.y + eye.current, P.z);
+    // Height follows the floor with light smoothing (stairs, ramps, small level changes).
+    const targetY = P.y + eye.current;
+    camY.current = camY.current === null ? targetY : camY.current + (targetY - camY.current) * Math.min(1, dt * 9);
+    camera.position.set(P.x, camY.current, P.z);
     camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
     livePose.x = P.x;
     livePose.y = P.y;

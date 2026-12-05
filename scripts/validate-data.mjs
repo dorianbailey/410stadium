@@ -29,16 +29,41 @@ check(Math.abs(snow - climate.annualSnowfall) < 0.05, `monthly snow ${snow} != a
 const want = { January: 31.8, February: 19.4, March: 14.5, April: 2.6, October: 0.1, November: 9.6, December: 26.3 };
 for (const [k, v] of Object.entries(want)) check(climate.monthly.find((m) => m.name === k).snowIn === v, `${k} snow`);
 
-check(timeline.concept.quarters.length === 16, '16 concept quarters required');
-check(timeline.concept.start === '2027-01' && timeline.concept.end === '2030-12', 'concept window');
-check(timeline.baseline.start === '2029-09' && timeline.baseline.end === '2030-11', 'baseline window');
+// Final proposal (2027–2030 edition): one schedule, these terms, this site.
+const sched = timeline.schedule;
+check(Object.keys(timeline).join() === 'schedule', 'timeline must contain only the proposed schedule');
+check(sched.quarters.length === 16, '16 quarters required');
+check(sched.start === '2027-01' && sched.end === '2030-12', 'schedule window must be Jan 2027 – Dec 2030');
+check(sched.years.map((y) => y.year).join() === '2027,2028,2029,2030', 'one scope statement per year 2027–2030');
+check(sched.targetOpening === 'Fall 2030' && project.contract.targetOpening === 'Fall 2030', 'target opening Fall 2030');
+check(project.contract.projectPeriod === 'January 2027 through December 2030', 'project period');
+check(project.contract.payment === 'Full payment due upon signing', 'payment terms');
+check(project.contract.price === 'Fixed proposed price of $43,500,000', 'contract price');
+check(/northwestern side of campus, south of the Bayfront Connector and north of the existing track and field facility/.test(project.site.location), 'site location');
+check(!('construction' in project.contract) && !('baseline' in project.schedule), 'superseded schedule fields present');
 check(tour.stops.length === 15, '15 tour stops required');
 for (const s of tour.stops) check(project.budget.some((b) => b.id === s.budgetId), `stop ${s.id} budget id`);
 check(new Set(sources.map((s) => s.id)).size === sources.length, 'duplicate source ids');
 for (const s of sources) check(/^https:\/\//.test(s.url), `source ${s.id} must be https`);
 
+// No superseded schedule wording anywhere in the site source or docs.
+import { readdirSync, statSync } from 'node:fs';
+const STALE = /Fall 2029|proposal-baseline|concept-four-year|written proposal baseline|illustrative alternative|alternate conceptual|scenario=baseline|scenario=concept/i;
+const root = new URL('../', import.meta.url);
+const walk = (dir) => readdirSync(new URL(dir, root)).flatMap((f) => {
+  const rel = `${dir}${f}`;
+  return statSync(new URL(rel, root)).isDirectory() ? walk(`${rel}/`) : [rel];
+});
+const scanned = [...walk('src/'), 'index.html', 'README.md', ...walk('docs/')].filter((f) => /\.(ts|tsx|json|md|html|css)$/.test(f));
+for (const f of scanned) {
+  const text = readFileSync(new URL(f, root), 'utf8');
+  const m = text.match(STALE);
+  if (m) errors.push(`stale schedule wording "${m[0]}" in ${f}`);
+}
+
 if (errors.length) {
   console.error('Data validation failed:\n- ' + errors.join('\n- '));
   process.exit(1);
 }
+console.log(`Proposal consistency OK: Jan 2027 – Dec 2030, Fall 2030 opening, northwestern Behrend Fields; ${scanned.length} files scanned for superseded wording.`);
 console.log(`Data OK: $${total.toLocaleString()} total, ${project.seats.modelAssumption} positions, ${climate.annualSnowfall} in annual snow, ${tour.stops.length} stops, ${sources.length} sources.`);

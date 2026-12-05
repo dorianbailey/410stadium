@@ -1,28 +1,242 @@
 {
   "note": "Maps every stable scene group to the task(s) that install it, its budget line, and the tour stops where it is visible. Generated geometry lives in src/scenes/geometry/*; layout in src/scenes/layout.ts.",
   "groups": {
-    "site.existing": { "tasks": ["clearing"], "budget": "site", "behavior": "removed progressively (inverse reveal)", "stops": [] },
-    "site.fence": { "tasks": ["mobilize"], "budget": "site", "behavior": "temporary; hidden after landscaping", "stops": [] },
-    "site.access": { "tasks": ["mobilize"], "budget": "site", "behavior": "temporary haul routes, laydown, trailers", "stops": [] },
-    "site.grading": { "tasks": ["grading"], "budget": "site", "behavior": "dirt pad strips west→east", "stops": [] },
-    "site.utilities": { "tasks": ["drainage"], "budget": "site", "behavior": "visible in open trenches while installing; coordination view", "stops": [] },
-    "foundation.footings": { "tasks": ["footings"], "budget": "structure", "behavior": "pads under every column line; encased once interiors start", "stops": [] },
-    "foundation.slab": { "tasks": ["slabs"], "budget": "structure", "behavior": "slabs on grade, grade beams, tower bases", "stops": ["concourses"] },
-    "structure.steel": { "tasks": ["steel"], "budget": "structure", "behavior": "rakers, columns, roof beams, press-box frame", "stops": ["concourses", "history"] },
-    "structure.risers": { "tasks": ["risers"], "budget": "seating", "behavior": "precast treads/risers block by block, stepped aisles, ramps", "stops": ["west-stands", "east-stands", "accessible", "concourses"] },
-    "envelope.roof": { "tasks": ["roof"], "budget": "structure", "behavior": "roof sections, press-box roof & canopy, tunnel canopy", "stops": ["tunnel"] },
-    "envelope.walls": { "tasks": ["walls"], "budget": "finishes", "behavior": "cladding, glazing, stand end walls & back cladding", "stops": ["press", "arrival"] },
-    "mep.rough": { "tasks": ["mepRough"], "budget": "mep", "behavior": "color-coded ducts/conduit/water; hidden after finishes unless coordination view", "stops": ["operations"] },
-    "mep.finish": { "tasks": ["mepFinish"], "budget": "mep", "behavior": "air handler, switchgear, water heaters, fire riser", "stops": ["operations", "restrooms"] },
-    "interior.partitions": { "tasks": ["partitions"], "budget": "finishes", "behavior": "interior block walls, glass partitions", "stops": ["home-locker", "visitor-locker", "training"] },
-    "interior.finishes": { "tasks": ["finishes"], "budget": "athletics", "behavior": "floors, ceilings, lockers, counters, fixtures, signs, recognition wall", "stops": ["concessions", "restrooms", "home-locker", "visitor-locker", "training", "history", "press", "tunnel"] },
-    "seating.west": { "tasks": ["seating"], "budget": "seating", "behavior": "instanced seats revealed in install order; rails; accessible markings", "stops": ["west-stands", "accessible"] },
-    "seating.east": { "tasks": ["seating"], "budget": "seating", "behavior": "instanced seats revealed in install order; rails", "stops": ["east-stands"] },
-    "field.base": { "tasks": ["fieldBase"], "budget": "athletics", "behavior": "stone base strips; hidden once turf complete", "stops": ["field"] },
-    "field.turf": { "tasks": ["turf"], "budget": "athletics", "behavior": "turf strips with markings, goals, benches, flags", "stops": ["field"] },
-    "technology.scoreboard": { "tasks": ["lighting"], "budget": "technology", "behavior": "posts, board, screen (on when commissioned)", "stops": ["east-stands", "field"] },
-    "technology.lighting": { "tasks": ["lighting"], "budget": "technology", "behavior": "towers rise segment by segment; lamps on when commissioned", "stops": ["field"] },
-    "landscape": { "tasks": ["landscape"], "budget": "site", "behavior": "grass, plaza paving, paths, trees, monument, gates, ticket booth", "stops": ["arrival"] },
-    "commissioning": { "tasks": ["commissioning"], "budget": "mep", "behavior": "banners, flags, nets; lighting/scoreboard switched on", "stops": ["field", "arrival"] }
+    "site.existing": {
+      "tasks": [
+        "clearing"
+      ],
+      "budget": "site",
+      "behavior": "removed progressively (inverse reveal)",
+      "stops": []
+    },
+    "site.fence": {
+      "tasks": [
+        "mobilize"
+      ],
+      "budget": "site",
+      "behavior": "temporary; hidden after landscaping",
+      "stops": []
+    },
+    "site.access": {
+      "tasks": [
+        "mobilize"
+      ],
+      "budget": "site",
+      "behavior": "temporary haul routes, laydown, trailers",
+      "stops": []
+    },
+    "site.grading": {
+      "tasks": [
+        "grading"
+      ],
+      "budget": "site",
+      "behavior": "dirt pad strips west→east",
+      "stops": []
+    },
+    "site.utilities": {
+      "tasks": [
+        "drainage",
+        "utilities"
+      ],
+      "budget": "site",
+      "behavior": "open trenches only while drainage (2027) or underground utilities (2028) are being installed; coordination view",
+      "stops": []
+    },
+    "foundation.footings": {
+      "tasks": [
+        "footings"
+      ],
+      "budget": "structure",
+      "behavior": "pads under every column line; encased once interiors start",
+      "stops": []
+    },
+    "foundation.slab": {
+      "tasks": [
+        "slabs"
+      ],
+      "budget": "structure",
+      "behavior": "slabs on grade, grade beams, tower bases",
+      "stops": [
+        "concourses"
+      ]
+    },
+    "structure.steel": {
+      "tasks": [
+        "steel"
+      ],
+      "budget": "structure",
+      "behavior": "rakers, columns, roof beams, press-box frame",
+      "stops": [
+        "concourses",
+        "history"
+      ]
+    },
+    "structure.risers": {
+      "tasks": [
+        "risers"
+      ],
+      "budget": "seating",
+      "behavior": "precast treads/risers block by block, stepped aisles, ramps",
+      "stops": [
+        "west-stands",
+        "east-stands",
+        "accessible",
+        "concourses"
+      ]
+    },
+    "envelope.roof": {
+      "tasks": [
+        "roof"
+      ],
+      "budget": "structure",
+      "behavior": "roof sections, press-box roof & canopy, tunnel canopy",
+      "stops": [
+        "tunnel"
+      ]
+    },
+    "envelope.walls": {
+      "tasks": [
+        "walls"
+      ],
+      "budget": "finishes",
+      "behavior": "cladding, glazing, stand end walls & back cladding",
+      "stops": [
+        "press",
+        "arrival"
+      ]
+    },
+    "mep.rough": {
+      "tasks": [
+        "mepRough"
+      ],
+      "budget": "mep",
+      "behavior": "color-coded ducts/conduit/water; hidden after finishes unless coordination view",
+      "stops": [
+        "operations"
+      ]
+    },
+    "mep.finish": {
+      "tasks": [
+        "mepFinish"
+      ],
+      "budget": "mep",
+      "behavior": "air handler, switchgear, water heaters, fire riser",
+      "stops": [
+        "operations",
+        "restrooms"
+      ]
+    },
+    "interior.partitions": {
+      "tasks": [
+        "partitions"
+      ],
+      "budget": "finishes",
+      "behavior": "interior block walls, glass partitions",
+      "stops": [
+        "home-locker",
+        "visitor-locker",
+        "training"
+      ]
+    },
+    "interior.finishes": {
+      "tasks": [
+        "finishes"
+      ],
+      "budget": "athletics",
+      "behavior": "floors, ceilings, lockers, counters, fixtures, signs, recognition wall",
+      "stops": [
+        "concessions",
+        "restrooms",
+        "home-locker",
+        "visitor-locker",
+        "training",
+        "history",
+        "press",
+        "tunnel"
+      ]
+    },
+    "seating.west": {
+      "tasks": [
+        "seating"
+      ],
+      "budget": "seating",
+      "behavior": "instanced seats revealed in install order; rails; accessible markings",
+      "stops": [
+        "west-stands",
+        "accessible"
+      ]
+    },
+    "seating.east": {
+      "tasks": [
+        "seating"
+      ],
+      "budget": "seating",
+      "behavior": "instanced seats revealed in install order; rails",
+      "stops": [
+        "east-stands"
+      ]
+    },
+    "field.base": {
+      "tasks": [
+        "fieldBase"
+      ],
+      "budget": "athletics",
+      "behavior": "stone base strips; hidden once turf complete",
+      "stops": [
+        "field"
+      ]
+    },
+    "field.turf": {
+      "tasks": [
+        "turf"
+      ],
+      "budget": "athletics",
+      "behavior": "turf strips with markings, goals, benches, flags",
+      "stops": [
+        "field"
+      ]
+    },
+    "technology.scoreboard": {
+      "tasks": [
+        "lighting"
+      ],
+      "budget": "technology",
+      "behavior": "posts, board, screen (on when commissioned)",
+      "stops": [
+        "east-stands",
+        "field"
+      ]
+    },
+    "technology.lighting": {
+      "tasks": [
+        "lighting"
+      ],
+      "budget": "technology",
+      "behavior": "towers rise segment by segment; lamps on when commissioned",
+      "stops": [
+        "field"
+      ]
+    },
+    "landscape": {
+      "tasks": [
+        "landscape"
+      ],
+      "budget": "site",
+      "behavior": "grass, plaza paving, paths, trees, monument, gates, ticket booth",
+      "stops": [
+        "arrival"
+      ]
+    },
+    "commissioning": {
+      "tasks": [
+        "commissioning"
+      ],
+      "budget": "mep",
+      "behavior": "banners, flags, nets; lighting/scoreboard switched on",
+      "stops": [
+        "field",
+        "arrival"
+      ]
+    }
   }
 }

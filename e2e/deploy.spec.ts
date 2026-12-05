@@ -33,7 +33,7 @@ test('fallback without WebGL keeps proposal content reachable', async ({ page })
   });
   await page.goto('./#/construction');
   await expect(page.getByText(/Fallback — not interactive 3D/)).toBeVisible();
-  await expect(page.getByRole('img', { name: /Model render: Completed design/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Model render: Fall 2030 opening/ })).toBeVisible();
   await expect(page.getByRole('slider', { name: 'Construction month' })).toBeVisible();
   await page.goto('./#/tour');
   await expect(page.getByText(/Fallback — not interactive 3D/)).toBeVisible();
@@ -46,11 +46,12 @@ test('print view of the proposal keeps the terms and budget table', async ({ pag
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.site-header')).toBeHidden();
   await expect(page.getByRole('table').nth(1)).toContainText('$43,500,000');
-  await expect(page.getByText('Full payment due upon signing classroom agreement', { exact: false })).toBeVisible();
+  await expect(page.getByText('Full payment due upon signing.', { exact: false })).toBeVisible();
+  await expect(page.getByText('January 2027 through December 2030.', { exact: false }).first()).toBeVisible();
 });
 
 test('no private source material or handoff files are served', async ({ request }) => {
-  for (const p of ['reference/JE_Dunn_Final_Sales_Proposal_Expanded.docx', 'START_HERE.md', 'BUILD_SPEC.md', 'SOURCES.md']) {
+  for (const p of ['reference/JE_Dunn_Final_Sales_Proposal_Expanded.docx', 'JE_Dunn_Final_Sales_Proposal_2027-2030.docx', 'START_HERE.md', 'BUILD_SPEC.md', 'SOURCES.md']) {
     const r = await request.get(p);
     const body = r.ok() ? await r.text() : '';
     expect(body.includes('Final Sales Proposal and Response') || body.includes('Claude build handoff')).toBe(false);

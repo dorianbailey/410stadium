@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { collectErrors, waitViewer } from './helpers';
 
-test('deep link sets scenario, month and weather; invalid params fall back', async ({ page }) => {
+test('deep link sets month and weather; invalid params fall back; legacy schedule parameter is dropped', async ({ page }) => {
   await page.goto('./#/construction?scenario=baseline&m=30&weather=heavy');
   await waitViewer(page);
   await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('30');
-  await expect(page.getByRole('button', { name: /Written proposal/ }).first()).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Heavy lake-effect stress test' })).toHaveAttribute('aria-pressed', 'true');
-  await page.goto('./#/construction?scenario=nope&m=999&weather=sunny');
+  await expect(page).not.toHaveURL(/scenario=/);
+  await expect(page.getByRole('button', { name: /Written proposal|Four-year concept/ })).toHaveCount(0);
+  await expect(page.locator('.tm-schedule')).toContainText('Proposed schedule: January 2027 – December 2030');
+  await page.goto('./#/construction?m=999&weather=sunny');
   await waitViewer(page);
   const v = await page.getByRole('slider', { name: 'Construction month' }).inputValue();
   expect(Number(v)).toBeGreaterThanOrEqual(0);
@@ -16,7 +18,7 @@ test('deep link sets scenario, month and weather; invalid params fall back', asy
 
 test('slider keyboard, prev/next, years, play/pause stopping at the end', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('./#/construction?scenario=concept&m=10&weather=normal');
+  await page.goto('./#/construction?m=10&weather=normal');
   await waitViewer(page);
   const slider = page.getByRole('slider', { name: 'Construction month' });
   await slider.focus();
@@ -43,21 +45,23 @@ test('slider keyboard, prev/next, years, play/pause stopping at the end', async 
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('scenario and weather switches change the simulated state; reverse scrub restores it', async ({ page }) => {
-  await page.goto('./#/construction?scenario=concept&m=20&weather=normal');
+test('weather switch changes the simulated state; reverse scrub restores it; panel shows the proposal scope for the year', async ({ page }) => {
+  await page.goto('./#/construction?m=20&weather=normal');
   await waitViewer(page);
   const panel = page.locator('.phase-panel');
+  await expect(panel).toContainText('2028 in the proposal: Foundation completion, underground utilities, structural steel and grandstands.');
   const before = await panel.innerText();
   await page.getByRole('slider', { name: 'Construction month' }).fill('35');
   await page.getByRole('slider', { name: 'Construction month' }).fill('5');
   await page.getByRole('slider', { name: 'Construction month' }).fill('20');
   await expect.poll(() => panel.innerText()).toBe(before);
-  await page.getByRole('button', { name: /Written proposal/ }).first().click();
-  await expect.poll(() => panel.innerText()).not.toBe(before);
-  await expect(panel).toContainText(/Existing fields — before the written construction window/);
-  // Heavy winter: January 2028 holds exterior work in the concept scenario
-  await page.getByRole('button', { name: /Four-year concept/ }).first().click();
-  await page.goto('./#/construction?scenario=concept&m=12&weather=heavy');
+  // A winter month changes with the weather mode
+  await page.getByRole('slider', { name: 'Construction month' }).fill('13');
+  const normalFeb = await page.locator('.weather-panel').innerText();
+  await page.getByRole('button', { name: 'Heavy lake-effect stress test' }).click();
+  await expect.poll(() => page.locator('.weather-panel').innerText()).not.toBe(normalFeb);
+  // Heavy winter: January 2028 holds exterior work
+  await page.goto('./#/construction?m=12&weather=heavy');
   await waitViewer(page);
   await expect(page.locator('.weather-panel')).toContainText('synthetic');
   await expect(page.locator('.weather-panel')).toContainText('31.8 in');
@@ -65,7 +69,7 @@ test('scenario and weather switches change the simulated state; reverse scrub re
 });
 
 test('before/after uses the same camera and labels the comparison', async ({ page }) => {
-  await page.goto('./#/construction?scenario=concept&m=30&weather=normal');
+  await page.goto('./#/construction?m=30&weather=normal');
   await waitViewer(page);
   await page.getByRole('button', { name: 'Completed design' }).click();
   await expect(page.locator('.hud-chip')).toContainText('Completed design');
@@ -75,14 +79,34 @@ test('before/after uses the same camera and labels the comparison', async ({ pag
   await expect(page.locator('.hud-chip')).toContainText('2029');
 });
 
-test('construction page shows both schedules, gantt, matrix, snow table and risk register', async ({ page }) => {
+test('construction page shows the proposal’s year-by-year schedule, gantt, winter matrix, snow table and risk register', async ({ page }) => {
   await page.goto('./#/construction');
-  await expect(page.getByRole('heading', { name: 'Two schedules, shown side by side — never merged' })).toBeVisible();
-  await expect(page.getByText('Fall 2029–Fall 2030', { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Four-year construction schedule (2027–2030)' })).toBeVisible();
+  const cards = page.locator('.year-card');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText('Surveying, site mobilization, grading, drainage and early foundations.');
+  await expect(cards.nth(1)).toContainText('Foundation completion, underground utilities, structural steel and grandstands.');
+  await expect(cards.nth(2)).toContainText('Stadium enclosure, roofing, building systems and interior construction.');
+  await expect(cards.nth(3)).toContainText('Locker rooms, concessions, seating, playing surface, testing and staff training; target opening in fall, with closeout by year-end.');
+  await expect(page.getByText(/January 2027 through December 2030/).first()).toBeVisible();
   await expect(page.getByRole('img', { name: /Gantt chart/ })).toBeVisible();
-  await expect(page.getByRole('table', { name: /Illustrative completion by weather mode/ })).toBeVisible();
+  const matrix = page.getByRole('table', { name: /Proposed schedule under three simulated winters/ });
+  await expect(matrix).toBeVisible();
+  await expect(matrix.locator('tbody tr')).toHaveCount(3);
+  await expect(matrix).toContainText('within the project period');
   await expect(page.getByRole('table', { name: /risk register/i })).toBeVisible();
   await page.getByText('Data table').click();
   await expect(page.getByRole('cell', { name: '31.8' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '26.3' })).toBeVisible();
+  await waitViewer(page);
+  await page.getByRole('button', { name: 'See 2028 in 3D' }).click();
+  await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('21');
+});
+
+test('no superseded schedule wording on any page', async ({ page }) => {
+  for (const r of ['', '#/construction', '#/tour', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources']) {
+    await page.goto('./' + r);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(/Fall 2029|written proposal baseline|illustrative alternative|Four-year concept|Two schedules/i);
+  }
 });

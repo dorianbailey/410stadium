@@ -192,8 +192,12 @@ export class StadiumModel {
     g('site.fence').root.visible = this.target['site.fence'] > 0 && this.target.landscape < 0.98;
     g('site.access').root.visible = this.target['site.access'] > 0 && this.target.landscape < 0.98;
     g('site.grading').root.visible = this.target['site.grading'] > 0 && this.target.landscape < 0.999;
-    const drainingActive = this.target['site.utilities'] > 0 && this.target['site.utilities'] < 1;
-    g('site.utilities').root.visible = drainingActive || (s.coordination && this.target['site.utilities'] > 0);
+    // Trenches are open only while drainage or underground utilities are being installed.
+    const trenchOpen = ['drainage', 'utilities'].some((id) => {
+      const t = s.tasks.find((x) => x.id === id);
+      return !!t && t.started && t.simulated < 1;
+    });
+    g('site.utilities').root.visible = trenchOpen || (s.coordination && this.target['site.utilities'] > 0);
     g('mep.rough').root.visible = this.target['mep.rough'] > 0 && (this.target['interior.finishes'] < 0.95 || s.coordination);
     g('field.base').root.visible = this.target['field.base'] > 0 && this.target['field.turf'] < 1;
     // Footings are encased below finished floors once interiors begin.
@@ -236,7 +240,7 @@ export class StadiumModel {
     const working: THREE.Vector3[] = [];
     const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
     // Earthwork
-    const earth = (['clearing', 'grading', 'drainage', 'fieldBase'] as const).find((id) => this.act(id) !== 'none');
+    const earth = (['clearing', 'grading', 'drainage', 'utilities', 'fieldBase'] as const).find((id) => this.act(id) !== 'none');
     if (earth) {
       const ex = this.eq.excavator;
       const p = this.prog(earth);
@@ -245,6 +249,7 @@ export class StadiumModel {
         earth === 'clearing' ? new THREE.Vector3(lerp(-78, 62, p), 0, -36) :
         earth === 'grading' ? new THREE.Vector3(lerp(-72, 60, p), 0, 14) :
         earth === 'drainage' ? new THREE.Vector3(6, 0, lerp(-50, 54, p)) :
+        earth === 'utilities' ? new THREE.Vector3(lerp(-50, 54, p), 0, -34) :
         new THREE.Vector3(lerp(-28, 28, p), 0, -20);
       ex.position.copy(pos);
       ex.rotation.y = earth === 'drainage' ? Math.PI / 2 : 0;

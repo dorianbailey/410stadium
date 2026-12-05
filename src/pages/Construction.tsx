@@ -4,6 +4,49 @@ import { Gantt, RiskRegister, SnowChart, WeatherMatrix } from '../features/const
 import { SourceLink } from '../components/SourceLink';
 import { SNOW_MULTIPLIER, TEMP_OFFSET_F, WEATHER_SEED } from '../domain/weather';
 import project from '../data/project.json';
+import { SCHEDULE } from '../features/construction/phase';
+import { TASKS } from '../domain/tasks';
+import { monthName } from '../domain/calendar';
+import { useViewer } from '../state/viewerState';
+
+/** Month to show in 3D for each proposal year (a representative state of that year's scope). */
+const YEAR_VIEW: Record<number, number> = { 2027: 7, 2028: 21, 2029: 31, 2030: 45 };
+
+const shortMonth = (iso: string) => `${monthName(Number(iso.slice(5, 7)), true)} ${iso.slice(0, 4)}`;
+
+function YearByYear() {
+  const setV = useViewer((s) => s.set);
+  return (
+    <div className="year-grid">
+      {SCHEDULE.years.map((y) => {
+        const tasks = TASKS.filter((t) => t.plannedStart <= `${y.year}-12-31` && t.plannedEnd >= `${y.year}-01-01`);
+        return (
+          <article key={y.year} className="panel year-card" aria-labelledby={`yr-${y.year}`}>
+            <h3 id={`yr-${y.year}`}>{y.year}</h3>
+            <p className="year-card__scope">{y.scope}</p>
+            <h4 className="tiny muted">Modeled tasks this year</h4>
+            <ul className="small">
+              {tasks.map((t) => (
+                <li key={t.id}>
+                  {t.label} <span className="muted">({shortMonth(t.plannedStart)} – {shortMonth(t.plannedEnd)})</span>
+                </li>
+              ))}
+            </ul>
+            <button
+              className="btn btn--small"
+              onClick={() => {
+                setV({ month: YEAR_VIEW[y.year], compare: 'none', playing: false });
+                document.querySelector('.time-machine')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              See {y.year} in 3D
+            </button>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function Construction() {
   return (
@@ -12,28 +55,22 @@ export default function Construction() {
         <p className="eyebrow">Construction time machine</p>
         <h1>Watch Behrend Fields become a stadium — month by month</h1>
         <p className="lede">
-          Scrub all 48 months from January 2027 to December 2030. Every state comes from one dependency-aware schedule engine and a deterministic synthetic weather model built on Erie climate normals.
+          Scrub all 48 months of the proposed schedule, January 2027 through December 2030, to the Fall 2030 opening. Every state comes from one dependency-aware schedule engine and a deterministic synthetic weather model built on Erie climate normals.
         </p>
       </div>
       <TimeMachine variant="full" />
 
       <section className="section" aria-labelledby="sched-h">
-        <h2 id="sched-h">Two schedules, shown side by side — never merged</h2>
-        <div className="grid-2">
-          <div className="panel">
-            <h3>Written proposal (contract baseline)</h3>
-            <p>
-              The written classroom proposal specifies construction from <strong>{project.contract.construction}</strong>, a fixed proposed price of $43,500,000 and full payment on signing. The month boundaries in this view are illustrative placeholders inside that seasonal window.
-            </p>
-            <p className="small muted">This model finds that the compressed window has little float: small weather losses cascade. That is a planning signal, not a feasibility finding.</p>
-          </div>
-          <div className="panel">
-            <h3>Four-year concept (illustrative alternative)</h3>
-            <p>
-              The main visualization also shows an illustrative four-calendar-year physical build (2027–2030) requested for this presentation. It is <strong>not</strong> a revision to the written proposal and its dates are not contractual.
-            </p>
-            <p className="small muted">Scope and price are unchanged in this view, but the $43.5M estimate has not been validated for an extended schedule — longer general conditions, labor, escalation and weather protection could change cost.</p>
-          </div>
+        <p className="eyebrow">Final proposal · project period {project.contract.projectPeriod}</p>
+        <h2 id="sched-h">Four-year construction schedule (2027–2030)</h2>
+        <p className="lede">
+          Construction runs from January 2027 through December 2030, with a target opening in <strong>{project.contract.targetOpening}</strong> and closeout by year-end. Each card shows the proposal&apos;s scope for that year and the tasks the timeline models inside it.
+        </p>
+        <YearByYear />
+        <div className="panel" style={{ marginTop: 16 }}>
+          <h3>Planning for Erie weather</h3>
+          <p>{SCHEDULE.weatherPlan} <SourceLink id="climate" label="NWS Erie normals" /></p>
+          <p className="small muted">{SCHEDULE.monthlyDetail} {project.contract.validation}</p>
         </div>
       </section>
 
@@ -43,7 +80,7 @@ export default function Construction() {
       </section>
 
       <section className="section" aria-labelledby="matrix-h" style={{ paddingTop: 0 }}>
-        <h2 id="matrix-h">How much does winter matter?</h2>
+        <h2 id="matrix-h">Does the Fall 2030 opening hold in a harder winter?</h2>
         <WeatherMatrix />
       </section>
 

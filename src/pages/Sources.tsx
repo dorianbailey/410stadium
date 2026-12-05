@@ -20,8 +20,9 @@ export default function Sources() {
       <section className="panel" style={{ marginTop: 16 }} aria-labelledby="conf-h">
         <h2 id="conf-h">Scope conflicts and how they are handled</h2>
         <ul>
-          <li><strong>Schedule.</strong> The written proposal specifies construction Fall 2029–Fall 2030. This site&apos;s main visualization shows an illustrative four-year physical build (2027–2030) as an alternate conceptual sequence. Both are modeled separately; neither is a real contractor schedule, and the four-year view does not change the contract.</li>
-          <li><strong>Price.</strong> An earlier $75M version exceeded the $45M cap. The current proposal is $43.5M including a $3.5M contingency; no stale figures appear in the data. The $43.5M has not been validated for an extended schedule.</li>
+          <li><strong>Schedule.</strong> The final proposal sets a four-year project period, January 2027 through December 2030, with a target opening in Fall 2030 and closeout by year-end, and gives the scope for each year. The month-by-month task dates in the timeline are this site&apos;s sequencing inside those years, not a contractor schedule.</li>
+          <li><strong>Price.</strong> An earlier $75M version exceeded the $45M cap. The final proposal is $43.5M including a $3.5M contingency; no stale figures appear in the data. Budget allocations are conceptual estimates; the revised duration, site conditions and associated costs require validation before a binding construction agreement.</li>
+          <li><strong>Location.</strong> {site.proposalLocation}</li>
           <li><strong>Capacity.</strong> Requirement 3,000–5,000 seats. The model generates {TOTAL_POSITIONS.toLocaleString()} positions ({SEATING.stands} stands × {SEATING.blocks} blocks × {SEATING.rows} rows × {SEATING.positionsPerRow}), including {c.wheelchair} wheelchair and {c.companion} companion positions inside the total — a design assumption, not a promised final seat count.</li>
           <li><strong>Blueprint.</strong> The team&apos;s original blueprint was not included in the handoff, so the layout is an original concept drawn to the stated assumptions. It should be overridden by the verified blueprint where they differ.</li>
         </ul>

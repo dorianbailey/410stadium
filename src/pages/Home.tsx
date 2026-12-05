@@ -26,11 +26,11 @@ export default function Home() {
   const v = useViewer();
   const nav = useNavigate();
   const demo = [
-    { t: 'Existing site, January 2027', d: 'Snow on the existing Behrend Fields; no construction yet.', run: () => v.set({ scenario: 'concept-four-year', month: 0, weather: 'normal', compare: 'none', playing: false }) },
-    { t: 'Summer 2027 enabling works', d: 'Fencing, clearing within work limits, grading and drainage.', run: () => v.set({ month: 7, compare: 'none' }) },
+    { t: 'Existing site, January 2027', d: 'Snow on the existing Behrend Fields; no construction yet.', run: () => v.set({ month: 0, weather: 'normal', compare: 'none', playing: false }) },
+    { t: 'Summer 2027 site work', d: 'Mobilization, clearing within work limits, grading and drainage.', run: () => v.set({ month: 7, compare: 'none' }) },
     { t: 'Winter 2028 lake-effect stress test', d: 'Exterior work held, curing blankets, offsite fabrication continues.', run: () => v.set({ month: 12, weather: 'heavy', compare: 'none' }) },
-    { t: '2029 enclosure + VDC coordination', d: 'Envelope and MEP rough-in with the coordination view on.', run: () => v.set({ month: 31, weather: 'normal', compare: 'none', layers: { ...v.layers, coordination: true, roofCutaway: true } }) },
-    { t: 'Fall 2030 completed design', d: 'Field, seating, lighting and commissioning complete.', run: () => v.set({ month: 45, layers: { ...v.layers, coordination: false, roofCutaway: false }, compare: 'none' }) },
+    { t: '2029 enclosure + VDC coordination', d: 'Enclosure and building systems with the coordination view on.', run: () => v.set({ month: 31, weather: 'normal', compare: 'none', layers: { ...v.layers, coordination: true, roofCutaway: true } }) },
+    { t: 'Fall 2030 opening', d: 'Locker rooms, concessions, seating, playing surface, testing and staff training complete.', run: () => v.set({ month: 45, layers: { ...v.layers, coordination: false, roofCutaway: false }, compare: 'none' }) },
     { t: 'Walk the stadium', d: 'Plaza → seats → press box → locker room.', run: () => nav('/tour?stop=arrival') },
     { t: 'Financials and the close', d: '$43.5M, $1.5M below the cap, then accept the proposal.', run: () => nav('/financials') },
   ];
@@ -44,6 +44,11 @@ export default function Home() {
               <h1 id="hero-h">See Behrend&apos;s next athletic landmark take shape.</h1>
               <p className="lead">
                 Explore the proposed multi-sport stadium from the existing fields to the completed facility, see how winter affects the construction sequence, and walk through the spaces designed for athletes, spectators and the university.
+              </p>
+              <p className="hero-facts">
+                <span>Behrend Fields · northwestern side of campus</span>
+                <span>Construction January 2027 – December 2030</span>
+                <span>Target opening Fall 2030</span>
               </p>
               <div className="hero-ctas">
                 <a className="btn btn--accent" href="#time-machine" onClick={(e) => {

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+/** The final proposal's closing paragraph, word for word. */
 export const CLOSING_COPY =
-  'JE Dunn brings relevant university stadium experience, a structured approach to cost planning and model-based quality coordination to a project with a strict budget and challenging winter conditions. Our proposed $43.5 million investment provides the required 3,000–5,000-seat scope while leaving $1.5 million below Behrend’s maximum budget. We ask Penn State Behrend to accept this final proposal, sign the classroom agreement and authorize JE Dunn to proceed.';
+  'JE Dunn is the right fit for Penn State Behrend because we bring proven university stadium experience, an established cost-control process, and a quality program that addresses construction risks before they affect the university. Our $43.5 million proposal provides the required facility while remaining $1.5 million below the maximum budget. With the scope and financial concerns addressed, we ask Penn State Behrend to accept this final proposal, sign the revised agreement, and authorize JE Dunn to proceed.';
 
 /** Direct close. The accept button is a classroom demonstration: no submission, no data collected. */
 export function FinalClose({ headingId = 'close-h', showReview = true }: { headingId?: string; showReview?: boolean }) {
@@ -43,8 +44,8 @@ export function FinalClose({ headingId = 'close-h', showReview = true }: { headi
             <div className="demo-banner">Classroom demonstration only — nothing is submitted, signed or recorded.</div>
             <h2 id="accept-h">Proposal accepted (demonstration)</h2>
             <p>
-              In the classroom scenario, Penn State Behrend accepts JE Dunn&apos;s final proposal: a fixed proposed price of $43,500,000 with full payment due on signing the classroom agreement,
-              construction from Fall 2029 to Fall 2030 per the written proposal, commissioning, seasonal tuning, facility staff training and a one-year correction period.
+              In this classroom exercise, Penn State Behrend accepts JE Dunn&apos;s final proposal: a fixed proposed price of $43,500,000 with full payment due upon signing, a project period of January 2027 through December 2030 with a target opening in Fall 2030,
+              and the original one-year correction period, system commissioning, seasonal tuning and facility staff training provisions.
             </p>
             <p className="small muted">
               This is not a real transaction or executed agreement. No personal data, signature or payment is collected, and no confirmation email is sent.

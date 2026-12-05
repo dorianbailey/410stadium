@@ -1,6 +1,5 @@
 // Core typed model shared by the schedule engine, weather generator, scene and UI.
 
-export type ScenarioId = 'concept-four-year' | 'proposal-baseline';
 export type WeatherMode = 'normal' | 'heavy' | 'mild';
 
 export type Environment = 'outdoor' | 'sheltered' | 'indoor' | 'offsite';
@@ -61,7 +60,6 @@ export type QualityGate =
 export interface Task {
   id: string;
   label: string;
-  scenarioId: ScenarioId;
   plannedStart: string; // ISO date YYYY-MM-DD (UTC calendar day)
   plannedEnd: string; // inclusive
   /** "taskId" = finish-to-start; "taskId@0.5" = may start once predecessor reaches 50 %. */

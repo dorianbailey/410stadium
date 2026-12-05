@@ -13,7 +13,7 @@ export function WeatherPanel({ snapshot, result, compact }: { snapshot: Snapshot
   const w = snapshot.weather;
   const cond = dayCondition(w);
   const ms = result.months[v.month];
-  const tasks = TASKS[v.scenario];
+  const tasks = TASKS;
   const exteriorHeld = snapshot.tasks.filter((t, i) => t.status.state === 'held' && tasks[i].environment === 'outdoor');
   const continuing = snapshot.tasks.filter((t, i) => t.started && t.simulated < 1 && t.status.state !== 'held' && t.status.state !== 'idle' && tasks[i].environment !== 'outdoor');
   const explain =

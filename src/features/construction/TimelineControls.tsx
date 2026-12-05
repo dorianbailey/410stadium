@@ -53,29 +53,24 @@ export function TimelineControls({ result, snapshot, variant }: { result: Schedu
   // Announce deliberate date changes (not every playback frame)
   useEffect(() => {
     if (v.playing) return;
-    setAnnounce(`${formatMonthIndex(v.month)}: ${phaseFor(v.scenario, v.month).label}. Simulated work ${snapshot.simulatedPercent.toFixed(0)} percent complete.`);
-  }, [v.month, v.scenario, v.playing, snapshot.simulatedPercent]);
+    setAnnounce(`${formatMonthIndex(v.month)}: ${phaseFor(v.month).label}. Simulated work ${snapshot.simulatedPercent.toFixed(0)} percent complete.`);
+  }, [v.month, v.playing, snapshot.simulatedPercent]);
 
   const go = (m: number) => {
     v.set({ compare: 'none' });
     v.setMonth(m);
   };
-  const phase = phaseFor(v.scenario, v.month);
+  const phase = phaseFor(v.month);
   const ticks = Array.from({ length: 16 }, (_, i) => i * 3);
   const months = result.months.slice(0, 48);
 
   return (
     <div className="tm-controls" role="group" aria-label="Timeline controls">
       <div className="tm-row tm-row--top">
-        <fieldset className="seg" aria-label="Schedule scenario">
-          <legend className="visually-hidden">Schedule scenario</legend>
-          <button aria-pressed={v.scenario === 'concept-four-year'} onClick={() => v.set({ scenario: 'concept-four-year' })}>
-            Four-year concept <small>2027–2030 · illustrative</small>
-          </button>
-          <button aria-pressed={v.scenario === 'proposal-baseline'} onClick={() => v.set({ scenario: 'proposal-baseline' })}>
-            Written proposal <small>Fall 2029–Fall 2030</small>
-          </button>
-        </fieldset>
+        <p className="tm-schedule">
+          <strong>Proposed schedule: January 2027 – December 2030</strong>
+          <small>Target opening Fall 2030 · closeout by year-end</small>
+        </p>
         <fieldset className="seg seg--weather" aria-label="Simulated weather mode">
           <legend className="visually-hidden">Simulated weather mode</legend>
           {(['normal', 'heavy', 'mild'] as const).map((w) => (
@@ -152,7 +147,7 @@ export function TimelineControls({ result, snapshot, variant }: { result: Schedu
         <label className="inline-check">
           <input type="checkbox" checked={v.loop} onChange={(e) => v.set({ loop: e.target.checked })} /> Loop
         </label>
-        <button className="btn btn--ghost" onClick={() => v.reset()}>Reset scenario</button>
+        <button className="btn btn--ghost" onClick={() => v.reset()}>Reset view</button>
       </div>
 
       <div className="tm-row tm-row--view">

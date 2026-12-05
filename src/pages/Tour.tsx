@@ -6,16 +6,16 @@ import { TourHotspots, TourScene } from '../features/tour/TourScene';
 import { MiniMap } from '../features/tour/MiniMap';
 import { tourBus } from '../features/tour/tourBus';
 import { stopById, tourStops } from '../scenes/tourStops';
-import { useTour, useViewer, walkInput } from '../state/viewerState';
+import { tourVeil, useTour, useViewer, walkInput } from '../state/viewerState';
 import { budgetLines, formatMillions } from '../domain/budget';
 import { SourceLink } from '../components/SourceLink';
 import { runSchedule } from '../domain/schedule';
 import { verticalLinks } from '../scenes/layout';
 import type { BudgetId, GroupId } from '../domain/types';
 
-/** First month (concept, normal weather) when a group passes 60 % — for "See how this was built". */
+/** First month (proposed schedule, normal weather) when a group passes 60 % — for "See how this was built". */
 function buildMonth(group: GroupId): number {
-  const r = runSchedule('concept-four-year', 'normal');
+  const r = runSchedule('normal');
   for (let m = 0; m < 48; m++) {
     const d = r.months[m].featuredDate;
     const idx = r.weather.findIndex((w) => w.date === d);
@@ -164,7 +164,7 @@ export default function Tour() {
                         {v.highlightBudget === b ? 'Clear highlight' : `Highlight: ${budget(b).label} ${formatMillions(budget(b).usd)}`}
                       </button>
                     ))}
-                    <Link className="btn btn--small" to={`/construction?scenario=concept&m=${buildMonth(stop.buildGroup)}&focus=${stop.buildGroup}`}>See how this was built</Link>
+                    <Link className="btn btn--small" to={`/construction?m=${buildMonth(stop.buildGroup)}&focus=${stop.buildGroup}`}>See how this was built</Link>
                     <Link className="btn btn--small btn--ghost" to={`/financials?cat=${stop.budgetIds[0]}`}>Budget details</Link>
                   </div>
                 </section>
@@ -267,7 +267,21 @@ export default function Tour() {
                 <button className="hud-btn" style={{ position: 'absolute', right: 12, top: 60 }} onClick={() => setCardOpen(true)}>Show stop details</button>
               )}
               {t.message && <div className="tour-msg" role="status">{t.message}</div>}
-              {t.transition && <div className="transition-veil" role="status">{t.transition}…</div>}
+              <div
+                className="transition-veil"
+                ref={(el) => {
+                  tourVeil.el = el;
+                }}
+                style={{ opacity: 0, pointerEvents: 'none' }}
+                aria-hidden={!t.transition}
+              >
+                <span role="status">{t.transition ? `${t.transition}…` : ''}</span>
+              </div>
+              {t.traveling && eyeMode && (
+                <button className="hud-btn skip-btn" onClick={() => tourBus.skip()}>
+                  Skip to stop ›
+                </button>
+              )}
               {t.help && (
                 <div className="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-h">
                   <div className="modal">

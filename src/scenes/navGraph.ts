@@ -340,8 +340,11 @@ function neighbors(g: NavGrid, n: number, out: number[]) {
         // Edge midpoint must also be walkable (thin walls / rails between similar-height surfaces).
         if (!surfaceFrom((x + g.nodeX[m]) / 2, (z + g.nodeZ[m]) / 2, y)) continue;
         if (di && dj) {
-          // No corner cutting: both orthogonal cells must hold a continuous surface.
+          // No corner cutting: both orthogonal cells and the whole diagonal must hold a continuous surface.
           if (!surfaceFrom(x + di * CELL, z, y) || !surfaceFrom(x, z + dj * CELL, y)) continue;
+          const mx = g.nodeX[m] - x;
+          const mz = g.nodeZ[m] - z;
+          if (!surfaceFrom(x + mx * 0.25, z + mz * 0.25, y) || !surfaceFrom(x + mx * 0.75, z + mz * 0.75, y)) continue;
         }
         out.push(m);
       }
@@ -352,6 +355,9 @@ function neighbors(g: NavGrid, n: number, out: number[]) {
     if (b === n) out.push(a);
   }
 }
+
+/** Sample spacing when shortcutting a path: fine enough that a shortcut cannot clip a wall corner or skip a gap. */
+export const SMOOTH_STEP = 0.06;
 
 /** A* across the grid. Returns smoothed waypoints or null when unreachable. */
 export function findPath(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }): PathPoint[] | null {
@@ -409,12 +415,12 @@ export function findPath(from: { x: number; y: number; z: number }, to: { x: num
       anchor = pts[i];
       continue;
     }
-    if (next && segmentWalkable(anchor, next)) continue;
+    if (next && segmentWalkable(anchor, next, SMOOTH_STEP)) continue;
     out.push(pts[i]);
     anchor = pts[i];
   }
   const end = surfaceFrom(to.x, to.z, to.y);
-  if (end && segmentWalkable(out[out.length - 1], { ...to, y: end.y })) out.push({ x: to.x, y: end.y, z: to.z });
+  if (end && segmentWalkable(out[out.length - 1], { ...to, y: end.y }, SMOOTH_STEP)) out.push({ x: to.x, y: end.y, z: to.z });
   return out;
 }
 

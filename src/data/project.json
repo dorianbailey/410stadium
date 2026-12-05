@@ -64,36 +64,44 @@
     "min": 3000,
     "max": 5000,
     "modelAssumption": 4000,
-    "layoutAssumption": "2 stands \u00d7 5 blocks \u00d7 20 rows \u00d7 20 spectator positions = 4,000; adjust actual accessible seating and companion positions within total"
+    "layoutAssumption": "2 stands × 5 blocks × 20 rows × 20 spectator positions = 4,000; adjust actual accessible seating and companion positions within total"
   },
   "permits": "Assumed acquired before physical work",
   "contract": {
-    "price": "Fixed proposed price in classroom contract",
-    "payment": "Full payment due upon signing classroom agreement",
-    "construction": "Fall 2029\u2013Fall 2030",
-    "warranty": "One-year correction period after completion",
+    "price": "Fixed proposed price of $43,500,000",
+    "payment": "Full payment due upon signing",
+    "projectPeriod": "January 2027 through December 2030",
+    "targetOpening": "Fall 2030",
+    "closeout": "Closeout by year-end 2030",
+    "scope": "A multi-sport stadium at Behrend Fields with spectator seating, team facilities, storage, accessibility features and stadium technology",
+    "warranty": "Original one-year correction period",
     "handover": [
-      "Commissioning and testing",
-      "Seasonal and load tuning",
+      "System commissioning",
+      "Seasonal tuning",
       "Facility staff training"
-    ]
+    ],
+    "validation": "Budget allocations are conceptual estimates; the revised duration, site conditions and associated costs require validation before a binding construction agreement."
   },
   "site": {
     "name": "Behrend Fields",
     "campus": "Penn State Behrend, Erie, Pennsylvania",
     "anchorWGS84": null,
     "boundaryGeoJSON": null,
-    "status": "Conceptual footprint; confirm coordinates and orientation against licensed aerial imagery and official campus map before implementation",
+    "status": "Conceptual footprint; final footprint and orientation remain subject to site verification",
     "protect": [
       "Existing track and field",
       "Adjacent athletic fields and paths",
       "Pedestrian bridge access",
       "Existing campus roads and parking"
-    ]
+    ],
+    "location": "Behrend Fields area on the northwestern side of campus, south of the Bayfront Connector and north of the existing track and field facility",
+    "plan": "Site plan coordinates spectator access, utilities, drainage and construction staging while protecting adjacent athletic facilities and pedestrian connections"
   },
   "schedule": {
-    "primary": "concept-four-year",
-    "baseline": "proposal-baseline",
-    "warning": "Four-year concept 2027\u20132030 is an illustrative alternative, not a revision to the written Fall 2029\u2013Fall 2030 proposal. Extended duration cost and feasibility are unvalidated."
-  }
+    "id": "proposal-2027-2030",
+    "projectPeriod": "January 2027 through December 2030",
+    "targetOpening": "Fall 2030",
+    "closeout": "By year-end 2030"
+  },
+  "designIntent": "Designed for future expansion and energy-efficient operation"
 }

@@ -9,33 +9,34 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Data validation | `npm run validate:data` | PASS — $43,500,000 total, 4,000 positions, 104.3 in annual snow, 15 stops, 21 sources |
-| Scene manifest | `npm run verify:scene` | PASS — 23 groups, 23 tasks, 15 stops |
+| Data validation | `npm run validate:data` | PASS — $43,500,000 total, 4,000 positions, 104.3 in annual snow, 15 stops, 21 sources; proposal terms, schedule and location checked; 86 files scanned with no superseded schedule wording |
+| Scene manifest | `npm run verify:scene` | PASS — 23 groups, 24 tasks, 15 stops |
 | Typecheck | `npm run typecheck` | PASS |
 | Lint | `npm run lint` | PASS (0 errors, 0 warnings) |
-| Unit tests (Vitest) | `npm test` | **PASS — 41/41** (budget, weather, calendar, schedule/DAG, seating, layout, tour stops, A* routes, collision) |
-| Browser tests (Playwright) | `npm run test:e2e` against `vite preview` | **PASS — 39/39** (34 desktop + 5 mobile) |
+| Unit tests (Vitest) | `npm test` | **PASS — 62/62** (budget, weather, calendar, schedule/DAG and year-by-year scope, seating, layout, tour stops, A* routes, collision, guided-movement comfort on 16 routes) |
+| Browser tests (Playwright) | `npm run test:e2e` against `vite preview` | **PASS — 42/42** (37 desktop + 5 mobile) |
 
 ## Acceptance checklist
 
 ### Data and content
 - PASS — Ten categories sum to $43,500,000; reserve exactly once; non-contingency $40,000,000; headroom $1,500,000; cap $45,000,000; no $75M or $5M contingency; no permit line (unit + e2e + validator).
 - PASS — 4,000 generated positions (2 × 5 × 20 × 20) including 20 wheelchair + 20 companion positions inside the total; within 3,000–5,000 (unit).
-- PASS — Both schedules visible and different; Fall 2029–Fall 2030 retained; four-year view labeled illustrative with scope/price/feasibility caveat (e2e + review).
+- PASS — One proposed schedule, January 2027 – December 2030, target opening Fall 2030 (see the final-proposal update below).
 - PASS (schematic) — Behrend Fields identified from the official map description; separate Soccer & Lacrosse Stadium labeled as not the site; no survey accuracy claimed; `site.json` records null anchor. Georeferencing NOT DONE (no verified coordinates/imagery available).
 - PASS — Company claims cited in-line to JE Dunn pages; three project-specific FABs; Focus 4 described as its four components; case studies labeled renovations where applicable; no "best contractor" claims (e2e checks for removed recruiting-style FABs).
 - PASS — Direct close with no next meeting; accept button is a labeled demonstration with no form or data capture; no private DOCX or handoff files served (e2e).
 
 ### Construction engine and weather
-- PASS — Jan 2027 shows no construction; grading by Sep 2027, slabs/steel 2028, envelope 2029, turf/seating 2030; leap-year Feb 2028 valid; reverse scrub reproduces identical snapshots; prerequisite ordering enforced (roof after steel, seats after risers, turf after base); DAG acyclic (unit).
-- PASS — Slider, arrow keys, Space play/pause, prev/next, year buttons, speed, play stops at Dec 2030, scenario switch, deep links incl. invalid fallback, reduced-motion no autoplay (e2e).
+- PASS — Jan 2027 shows no construction; grading by Sep 2027, slabs/steel/grandstands 2028, enclosure 2029, turf/seating 2030; no task planned to start before its prerequisites allow; leap-year Feb 2028 valid; reverse scrub reproduces identical snapshots; prerequisite ordering enforced (roof after steel, seats after risers, turf after base); DAG acyclic (unit).
+- PASS — Slider, arrow keys, Space play/pause, prev/next, year buttons, speed, play stops at Dec 2030, deep links incl. invalid fallback and the legacy schedule parameter being dropped, reduced-motion no autoplay (e2e).
 - PASS — Normals match source exactly; synthetic weather labeled separately; snow depth tracked separately from snowfall (unit + e2e).
-- PASS — Deterministic seed; heavy mode holds more exterior workdays and delays drainage vs mild; offsite fabrication continues during storms; completion never forced (Dec 2030 outstanding work shown) (unit). Precipitation is discarded inside building footprints below roof height (shader; visual review).
+- PASS — Deterministic seed; heavy mode holds more exterior workdays and finishes foundations and grandstands later than mild; offsite fabrication continues during storms; the Fall 2030 opening and year-end closeout hold in all three modes; completion is never forced (unit). Precipitation is discarded inside building footprints below roof height (shader; visual review).
 - PASS — Before/after keeps the camera; comparison labeled; phase panel explains activity and the proposed JE Dunn method (e2e + review).
 
 ### Tour / visual model
 - PASS — 15 stops reachable from the list; each has an eye-level pose on a walkable floor and 2–4 features; distinct locker rooms; press box sees the field; validated A* routes between all consecutive and neighboring stops (unit + e2e + screenshots).
 - PASS — Guided mode works without pointer lock; keyboard walking moves the camera; walking into a wall is blocked; Escape returns to aerial; on-screen touch pad ≥44 px (e2e). Elevator transition labeled conceptual.
+- PASS — Guided movement (after user feedback): on 16 stop-to-stop routes the camera stays on a floor and never inside a wall solid, faces within 35° of its direction of travel, turns at ≤92°/s, slows to ≤0.9 m/s on stairs and ramps, rides the elevator only behind a full fade, and never jumps without a fade (unit). In a live browser the camera faces its travel direction, hotspots hide while walking, and *Skip to stop* works (e2e). Near plane is 0.15 m at eye level (was 0.8 m, which let nearby walls clip).
 - PASS — Tour uses the same model instance; "See how this was built" opens the construction view focused on the group; budget highlight works (e2e).
 - PASS (visual review, software renderer) — Exterior orbit, construction stages and 15 interiors reviewed in screenshots; issues found and fixed during QA: dark interiors (fill light added), hidden recognition-wall sign, coplanar signs, footings visible through finished floors, monument blocking the arrival view.
 
@@ -46,6 +47,14 @@
 - PASS — `npm ci`/typecheck/lint/tests/build locally. CI and live URL: see Deployment below.
 - NOT TESTED — Real-GPU browser smoke test, Safari/WebKit, Firefox (only headless Chromium with software WebGL was available in this environment). Please open the live URL once in your own browser before presenting.
 
+## Final proposal update (2027–2030 edition)
+The final proposal (2027–2030 edition) replaced the earlier proposal documents. Changes verified against it line by line:
+- **Schedule:** one proposed schedule, January 2027 through December 2030, target opening Fall 2030, closeout by year-end. The earlier construction window, its toggle, deep-link value and comparison table were removed. Each year's scope statement appears verbatim on the Construction page, the Proposal page and in the phase panel; 24 tasks (new: underground utilities in 2028) sit inside those years, with grandstands finished in 2028.
+- **Location:** Behrend Fields area on the northwestern side of campus, south of the Bayfront Connector and north of the existing track and field facility; footprint and orientation subject to site verification (Proposal, Sources, Home, 3D labels).
+- **Contract terms:** fixed proposed price $43,500,000; full payment due upon signing; project period and target opening as above; scope sentence; one-year correction period, system commissioning, seasonal tuning and facility staff training (Proposal page, accept dialog).
+- **FABs and close:** titles, features, advantages and benefits match the proposal word for word; the closing paragraph is the proposal's own. Budget footnote matches the proposal's validation note.
+- **Unchanged and re-verified:** $43.5M total, $3.5M contingency, $1.5M below the $45M cap, 3,000–5,000 required seats, conceptual 4,000-seat model.
+
 ## Deployment
 - Repository: https://github.com/dorianbailey/410stadium (public). Pages source: GitHub Actions.
 - Live URL: **https://dorianbailey.github.io/410stadium/** — opened and verified after deployment.
@@ -55,4 +64,4 @@
 - Run #3 (`359c940`): all three jobs green — build (data validation, scene check, typecheck, lint, 41 unit tests, build), browser tests (23/23 passed on the CI runner; accessibility-scan and overflow tests run locally only) and deploy. The live bundle (`index-DXUdoGdU.js`) is byte-for-byte the same build as the local one tested here (39/39 locally).
 
 ## Evidence
-Screenshots in `docs/screenshots/` (desktop home, mobile home, existing site, heavy winter, coordination view, written baseline, and eye-level renders of the home/visitor locker rooms, west grandstand, press box, concessions and field).
+Screenshots in `docs/screenshots/` (desktop and mobile home, existing site, heavy winter, underground utilities, grandstands, coordination view, Fall 2030 opening, the year-by-year schedule, the winter matrix, the proposal terms, guided-tour movement frames, and eye-level renders of the home/visitor locker rooms, west grandstand, press box, concessions and field).

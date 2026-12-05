@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { BudgetId, ScenarioId, WeatherMode } from '../domain/types';
+import type { BudgetId, WeatherMode } from '../domain/types';
 import type { Level } from '../scenes/layout';
 
 export type CameraPreset = 'home' | 'top' | 'approach' | 'stand' | 'focus' | 'press' | 'field';
@@ -28,7 +28,6 @@ export const DEFAULT_LAYERS: Layers = {
 };
 
 export interface ViewerState {
-  scenario: ScenarioId;
   month: number;
   weather: WeatherMode;
   playing: boolean;
@@ -49,7 +48,6 @@ export interface ViewerState {
 }
 
 const defaults = {
-  scenario: 'concept-four-year' as ScenarioId,
   month: 0,
   weather: 'normal' as WeatherMode,
   playing: false,
@@ -82,6 +80,7 @@ export interface TourState {
   level: Level;
   featureId: string | null;
   transition: string | null; // label of an in-progress transition (e.g., elevator)
+  traveling: boolean; // a guided route between stops is in progress
   message: string | null;
   help: boolean;
   pointerLock: boolean;
@@ -96,6 +95,7 @@ export const useTour = create<TourState>((set) => ({
   level: 'ground',
   featureId: null,
   transition: null,
+  traveling: false,
   message: null,
   help: false,
   pointerLock: false,
@@ -105,6 +105,26 @@ export const useTour = create<TourState>((set) => ({
 
 /** Per-frame camera pose for the mini-map (mutable; read in rAF, never triggers React renders). */
 export const livePose = { x: -50, y: 0, z: 54, yaw: 0, level: 'ground' as Level, eye: false };
+
+/** The tour's full-viewer fade (elevator rides, entering buildings, skips). Opacity is set directly, never through React. */
+export const tourVeil = { el: null as HTMLDivElement | null };
+
+export function setVeil(opacity: number) {
+  const el = tourVeil.el;
+  if (!el) return;
+  el.style.transition = 'none';
+  el.style.opacity = String(opacity);
+  el.style.pointerEvents = opacity > 0.05 ? 'auto' : 'none';
+}
+
+export function fadeVeil(to: number, ms: number): Promise<void> {
+  const el = tourVeil.el;
+  if (!el) return Promise.resolve();
+  el.style.transition = `opacity ${ms}ms ease`;
+  el.style.opacity = String(to);
+  el.style.pointerEvents = to > 0.05 ? 'auto' : 'none';
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 /** Walk-control input from on-screen buttons. */
 export const walkInput = { forward: 0, strafe: 0, turn: 0 };

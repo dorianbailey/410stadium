@@ -161,33 +161,47 @@ export function buildGrading(c: Collector) {
   }
 }
 
-/** Underground drainage and utilities (visible in open trenches during installation). */
+/**
+ * Underground work (visible in open trenches while it is installed). Reveal order follows the
+ * proposal: 2027 site drainage and storm piping first, then 2028 water, sanitary, power and data.
+ */
 export function buildUtilities(c: Collector) {
-  const runs: [number, number, number, number][] = [];
-  // Field herringbone laterals into a central collector
+  type Run = [number, number, number, number, 'pipeStorm' | 'pipe' | 'conduit', number];
+  const drainage: Run[] = [
+    [0, -58, 0, 62, 'pipeStorm', 0.5], // collector
+    [-46, -70, -46, 62, 'pipeStorm', 0.5], // west storm main
+    [46, -70, 46, 62, 'pipeStorm', 0.5], // east storm main
+    [-46, 62, 0, 62, 'pipeStorm', 0.5],
+    [46, 62, 0, 62, 'pipeStorm', 0.5],
+  ];
+  // Field herringbone laterals into the central collector
   for (let z = -54; z <= 54; z += 9) {
-    runs.push([-34, z, 0, z + 4]);
-    runs.push([34, z, 0, z + 4]);
+    drainage.push([-34, z, 0, z + 4, 'pipe', 0.25]);
+    drainage.push([34, z, 0, z + 4, 'pipe', 0.25]);
   }
-  runs.push([0, -58, 0, 62]); // collector
-  runs.push([-46, -70, -46, 62]); // west storm main
-  runs.push([46, -70, 46, 62]); // east storm main
-  runs.push([-46, 62, 0, 62]);
-  runs.push([46, 62, 0, 62]);
-  runs.push([-66, -60, -66, 30]); // building services west
-  runs.push([64, -30, 64, 30]); // building services east
-  runs.forEach(([ax, az, bx, bz], i) => {
-    const order = i / runs.length;
-    const a = new THREE.Vector3(ax, 0.045, az);
-    const b = new THREE.Vector3(bx, 0.045, bz);
-    const len = a.distanceTo(b);
+  const services: Run[] = [
+    [-66, -60, -66, 30, 'pipe', 0.3], // water + sanitary, west buildings
+    [64, -30, 64, 30, 'pipe', 0.3], // water + sanitary, east building
+    [-66, 30, -66, 72, 'pipe', 0.3], // connection toward the campus mains (schematic)
+    [-63, -56, -63, 28, 'conduit', 0.18], // power + data duct bank, west
+    [-63, -56, 46, -66, 'conduit', 0.18], // to north light towers and scoreboard
+    [-46, -66, -46, 66, 'conduit', 0.18], // west light towers
+    [46, -66, 46, 66, 'conduit', 0.18], // east light towers
+    [61, -30, 61, 30, 'conduit', 0.18], // east building power + data
+  ];
+  const all: { run: Run; order: number }[] = [
+    ...drainage.map((run, i) => ({ run, order: (0.52 * i) / drainage.length })),
+    ...services.map((run, i) => ({ run, order: 0.54 + (0.46 * i) / services.length })),
+  ];
+  for (const { run: [ax, az, bx, bz, mat, r], order } of all) {
+    const len = Math.hypot(bx - ax, bz - az);
     const g = new THREE.PlaneGeometry(1.4, len);
     g.rotateX(-Math.PI / 2);
     g.rotateY(-Math.atan2(bz - az, bx - ax) + Math.PI / 2);
     g.translate((ax + bx) / 2, 0.045, (az + bz) / 2);
     c.add('site.utilities', 'trench', g, order);
-    c.beam('site.utilities', i < 26 ? 'pipe' : 'pipeStorm', new THREE.Vector3(ax, 0.25, az), new THREE.Vector3(bx, 0.25, bz), i < 26 ? 0.25 : 0.5, order);
-  });
+    c.beam('site.utilities', mat, new THREE.Vector3(ax, 0.25, az), new THREE.Vector3(bx, 0.25, bz), r, order);
+  }
 }
 
 /** Finished landscape, plaza and public paths. */

@@ -6,10 +6,9 @@ import { monthIndexToYM } from '../domain/calendar';
 import type { SceneState } from '../scenes/StadiumModel';
 
 export function useSimulation() {
-  const scenario = useViewer((s) => s.scenario);
   const weather = useViewer((s) => s.weather);
   const month = useViewer((s) => s.month);
-  const result = useMemo(() => runSchedule(scenario, weather), [scenario, weather]);
+  const result = useMemo(() => runSchedule(weather), [weather]);
   const snapshot = useMemo(() => snapshotForMonth(result, month), [result, month]);
   return { result, snapshot };
 }

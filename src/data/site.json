@@ -6,14 +6,31 @@
   "crs": "Local Cartesian meters. Origin = field center at finished grade. +X east, +Y up, +Z south (north = −Z). No ENU transform is applied because no verified WGS84 anchor is available.",
   "elevationDatum": "Flat schematic plane at local 0 m ('approximate terrain'); no DEM used.",
   "modelRotationDeg": 0,
-  "orientationAssumption": "Stadium long axis drawn north–south, Bayfront Connector to the north, existing Track & Field to the south, per the relative positions on the official campus map. Exact orientation and fit must be confirmed against the team blueprint and licensed aerial imagery.",
+  "orientationAssumption": "Stadium long axis drawn north–south, with the Bayfront Connector to the north and the existing Track & Field to the south, matching the proposal's description of the site. Exact orientation and fit are subject to site verification against the team blueprint and licensed aerial imagery.",
   "relationshipsFromOfficialMap": [
-    "Behrend Fields: recreational fields at the northern/northwestern side of campus, south of the Bayfront Connector.",
-    "Existing Track & Field: part of Behrend Fields (eight-lane competition track), shown south of the proposed stadium.",
+    "Behrend Fields: the recreational fields on the northwestern side of campus, south of the Bayfront Connector.",
+    "Existing Track & Field: part of Behrend Fields (eight-lane competition track), north of which the stadium is proposed — shown south of the stadium in the model.",
     "Separate existing Soccer & Lacrosse Stadium: east of the Junker Center — not the project site."
   ],
-  "protect": ["Existing track and field", "Adjacent athletic fields and paths", "Pedestrian bridge access", "Existing campus roads and parking"],
-  "workLimitsLocal": [-88, -82, 76, 68],
-  "sources": ["campus-map", "campus-pdf", "campus-overview", "behrend-facilities", "elevation"],
-  "approximationQuality": "Relative placement only; distances to off-site context features are illustrative. Never implies survey accuracy."
+  "protect": [
+    "Existing track and field",
+    "Adjacent athletic fields and paths",
+    "Pedestrian bridge access",
+    "Existing campus roads and parking"
+  ],
+  "workLimitsLocal": [
+    -88,
+    -82,
+    76,
+    68
+  ],
+  "sources": [
+    "campus-map",
+    "campus-pdf",
+    "campus-overview",
+    "behrend-facilities",
+    "elevation"
+  ],
+  "approximationQuality": "Relative placement only; distances to off-site context features are illustrative. Never implies survey accuracy.",
+  "proposalLocation": "Behrend Fields area on the northwestern side of campus, south of the Bayfront Connector and north of the existing track and field facility (final proposal, citing the Penn State Behrend campus map). The final footprint and orientation remain subject to site verification."
 }

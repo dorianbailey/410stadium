@@ -9,8 +9,8 @@ interface Label {
 }
 
 const LABELS: Label[] = [
-  { text: 'Proposed stadium · Behrend Fields (schematic placement)', pos: [0, 30, -20], kind: 'site' },
-  { text: 'Existing Track & Field (protected)', pos: [CONTEXT.track.x, 6, CONTEXT.track.z], kind: 'existing' },
+  { text: 'Proposed stadium · Behrend Fields, northwestern campus (schematic placement)', pos: [0, 30, -20], kind: 'site' },
+  { text: 'Existing Track & Field, south of the stadium (protected)', pos: [CONTEXT.track.x, 6, CONTEXT.track.z], kind: 'existing' },
   { text: 'Bayfront Connector (north)', pos: [120, 4, CONTEXT.road.z], kind: 'existing' },
   { text: 'Adjacent intramural fields (protected)', pos: [152, 4, 40], kind: 'existing' },
   { text: 'Campus path → Track & Field / main campus', pos: [-62, 3, 120], kind: 'existing' },

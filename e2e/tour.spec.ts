@@ -76,3 +76,50 @@ test('help overlay opens and closes with Escape', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Tour controls' })).toHaveCount(0);
 });
+
+test.describe('smooth movement (motion enabled)', () => {
+  test.use({ reducedMotion: 'no-preference' });
+  test('aerial descends to eye level; guided transfers face the way they move, hide hotspots, and can be skipped', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors = collectErrors(page);
+    await page.goto('./#/tour');
+    await waitViewer(page);
+    type W = { __livePose: { x: number; z: number; yaw: number; eye: boolean }; __tour: { getState: () => { traveling: boolean; mode: string } }; __tourGo: (id: string) => void };
+    await page.evaluate(() => (window as unknown as W).__tourGo('concourses'));
+    // The descent hands over to eye level at the stop
+    await expect
+      .poll(() => page.evaluate(() => { const p = (window as unknown as W).__livePose; return p.eye && !(window as unknown as W).__tour.getState().traveling && Math.hypot(p.x - -55, p.z - 22) < 0.1; }), { timeout: 90_000 })
+      .toBe(true);
+    // Start a guided transfer and sample the pose while it walks
+    // Do not await the transfer itself (goTo resolves on arrival).
+    await page.evaluate(() => {
+      void (window as unknown as W).__tourGo('concessions');
+    });
+    await expect.poll(() => page.evaluate(() => (window as unknown as W).__tour.getState().traveling), { timeout: 30_000 }).toBe(true);
+    await expect(page.getByRole('button', { name: 'Skip to stop ›' })).toBeVisible();
+    await expect(page.locator('.feature-hotspot')).toHaveCount(0);
+    const samples: { x: number; z: number; yaw: number }[] = [];
+    for (let i = 0; i < 12; i++) {
+      samples.push(await page.evaluate(() => ({ ...(window as unknown as W).__livePose })));
+      await page.waitForTimeout(400);
+    }
+    let checked = 0;
+    for (let i = 1; i < samples.length; i++) {
+      const dx = samples[i].x - samples[i - 1].x;
+      const dz = samples[i].z - samples[i - 1].z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.15) continue;
+      const fx = -Math.sin(samples[i].yaw);
+      const fz = -Math.cos(samples[i].yaw);
+      expect((fx * dx + fz * dz) / d, 'camera faces its direction of travel').toBeGreaterThan(Math.cos((60 * Math.PI) / 180));
+      checked++;
+    }
+    expect(checked, 'the camera moved during sampling').toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'Skip to stop ›' }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as W).__tour.getState().traveling), { timeout: 30_000 }).toBe(false);
+    const end = await page.evaluate(() => ({ ...(window as unknown as W).__livePose }));
+    expect(Math.hypot(end.x - -55.2, end.z - 8.0)).toBeLessThan(0.1);
+    await expect(page.locator('.feature-hotspot').first()).toBeAttached();
+    expect(errors, errors.join('\n')).toEqual([]);
+  });
+});

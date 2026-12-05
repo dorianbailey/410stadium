@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { FABS, PHASE_NOTES } from '../data/content';
 import { SourceLink } from '../components/SourceLink';
 import { ConceptNotice } from '../components/LoadingState';
+import { SCHEDULE } from '../features/construction/phase';
 
 const CASES = [
   {
@@ -71,6 +72,7 @@ export default function WhyJEDunn() {
             <div><h4>Advantage for Behrend</h4><p>{f.advantage}</p></div>
             <div><h4>Benefit</h4><p><strong>{f.benefit}</strong></p></div>
           </div>
+          <p className="fab-applied"><strong>On this stadium:</strong> {f.applied}</p>
           <div className="fab-proof">
             <h4 className="small">Proof</h4>
             <ul>
@@ -92,7 +94,7 @@ export default function WhyJEDunn() {
         <h2 id="f4-h">Focus 4 at Behrend — where each check would happen</h2>
         <div className="grid-2">
           <ol className="panel small">
-            <li><strong>Constructability & third-party peer review</strong> of the documents during preconstruction (2027 Q1 in the concept timeline).</li>
+            <li><strong>Constructability & third-party peer review</strong> of the documents during preconstruction (January–March 2027 in the proposed schedule).</li>
             <li><strong>Mock-ups</strong> of the envelope, seat module, locker and concession counter before ordering.</li>
             <li><strong>Pre-installation meetings</strong> before each significant scope — utilities, steel erection, MEP rough-in.</li>
             <li><strong>First work-in-place observations</strong> at roughly 10% of footings, risers and the field base, before the work repeats.</li>
@@ -147,7 +149,7 @@ export default function WhyJEDunn() {
       <section style={{ marginTop: 40 }} className="panel" aria-labelledby="winter-h2">
         <h2 id="winter-h2">Planning for winter, not promising perfect weather</h2>
         <p>
-          Erie averages {104.3} inches of snow a year. Preconstruction planning lets work packages be sequenced around it: earthwork and underground utilities before freeze-up, cold-weather concrete with protection and strength verification, steel and precast fabricated offsite through winter, and dry-in prioritized so interior trades keep working. These are proposed measures; nobody can guarantee zero weather delay, and the timeline&apos;s heavy lake-effect mode shows what happens when winter is worse than normal.
+          {SCHEDULE.weatherPlan} In the proposed sequence that means grading and drainage before the 2027 freeze-up, foundations completed and underground utilities installed after the 2028 thaw, the grandstands up before winter 2028, and the building dried in so interior trades keep working through winter 2029. These are proposed measures; nobody can guarantee zero weather delay, and the timeline&apos;s heavy lake-effect mode shows what happens when winter is worse than normal.
         </p>
         <p className="small"><SourceLink id="climate" label="NWS Erie normals" /> · <SourceLink id="concrete" label="ACI cold-weather concreting" /> · <SourceLink id="cold-stress" label="OSHA cold stress" /></p>
         <Link className="btn btn--primary" to="/construction?m=12&weather=heavy">See a heavy-winter month</Link>

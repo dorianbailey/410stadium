@@ -5,9 +5,9 @@ const PHASES = [
   { file: 'existing', label: 'Existing site (Jan 2027)' },
   { file: 'site', label: 'Earthwork & drainage (2027)' },
   { file: 'foundation', label: 'Foundations (winter 2027–28)' },
-  { file: 'structure', label: 'Steel & risers (2028–29)' },
+  { file: 'structure', label: 'Steel & grandstands (2028)' },
   { file: 'enclosure', label: 'Enclosure & rough-in (2029)' },
-  { file: 'finished', label: 'Completed design (fall 2030)' },
+  { file: 'finished', label: 'Fall 2030 opening' },
 ];
 
 /** Non-interactive fallback: phase renders generated from the same model + HTML stop list. */

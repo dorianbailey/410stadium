@@ -5,5 +5,6 @@ export const tourBus = {
   resetStop: () => {},
   lookAt: (_p: [number, number, number]) => {},
   enterWalk: () => {},
+  skip: () => {},
   ready: false,
 };

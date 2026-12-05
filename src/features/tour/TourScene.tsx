@@ -9,11 +9,13 @@ import { AnchorProjector } from '../../scenes/ScreenAnchors';
 import { stopById, tourStops } from '../../scenes/tourStops';
 import { Anchor } from '../../scenes/ScreenAnchors';
 import { ContextLabels } from '../../scenes/ContextLabels';
-import { livePose, useTour, useViewer } from '../../state/viewerState';
+import { fadeVeil, livePose, useTour, useViewer } from '../../state/viewerState';
 import { COMPLETE_GROUPS } from '../../state/useSimulation';
 import type { SceneState, StadiumModel } from '../../scenes/StadiumModel';
 import { tourBus } from './tourBus';
-import { findPath, pathLength } from '../../scenes/navGraph';
+import { findPath } from '../../scenes/navGraph';
+import { insideRect, rooms, type Level } from '../../scenes/layout';
+import type { TourStop } from '../../scenes/tourStops';
 
 interface Props {
   model: StadiumModel;
@@ -29,7 +31,7 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
   const layers = useViewer((s) => s.layers);
   const rig = useRef<CameraRigHandle>(null);
   const walk = useRef<WalkHandle>(null);
-  const pending = useRef<{ stopId: string } | null>(null);
+  const pending = useRef<{ stopId: string; fly: boolean } | null>(null);
   const { camera } = useThree();
   const eyeMode = t.mode !== 'aerial';
   const winter = t.season === 'winter';
@@ -64,13 +66,18 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
     return s?.eyeHeight ?? 1.65;
   };
 
-  // Apply a pending stop once the walk controller is mounted.
+  // Once the walk controller is mounted after leaving the aerial view, descend to the pending stop.
   useEffect(() => {
     if (!eyeMode || !pending.current) return;
-    const s = stopById(pending.current.stopId);
+    const { stopId, fly } = pending.current;
     pending.current = null;
+    const s = stopById(stopId);
     if (!s) return;
-    const id = requestAnimationFrame(() => walk.current?.setPose(s.position[0], s.position[1], s.position[2], new THREE.Vector3(...s.lookAt)));
+    const id = requestAnimationFrame(() => {
+      const look = new THREE.Vector3(...s.lookAt);
+      if (fly) walk.current?.flyIn(s.position[0], s.position[1], s.position[2], look, isIndoor(s), `Entering ${s.name}`);
+      else walk.current?.setPose(s.position[0], s.position[1], s.position[2], look);
+    });
     return () => cancelAnimationFrame(id);
   }, [eyeMode]);
 
@@ -81,47 +88,50 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
       const cur = useTour.getState();
       useTour.setState({ stopId: id, featureId: null, message: null, level: s.floor });
       const look = new THREE.Vector3(...s.lookAt);
-      const eye = s.eyeHeight;
       if (cur.mode === 'aerial') {
-        // Fly down from the aerial view to just above the stop, then hand over to eye level.
-        const dir = new THREE.Vector3(s.position[0] - s.lookAt[0], 0, s.position[2] - s.lookAt[2]).normalize();
-        const above = new THREE.Vector3(s.position[0] + dir.x * 6, s.position[1] + eye + 10, s.position[2] + dir.z * 6);
-        if (!reduced) {
-          // Never hang if the tab is throttled (background tabs pause animation frames).
-          const within = (p: Promise<void> | undefined, ms: number) => Promise.race([p ?? Promise.resolve(), new Promise<void>((r) => setTimeout(r, ms))]);
-          await within(rig.current?.flyTo(above, look, true), 2200);
-          await within(rig.current?.flyTo(new THREE.Vector3(s.position[0], s.position[1] + eye, s.position[2]), look, true), 1800);
-        }
-        pending.current = { stopId: id };
+        // Hand the camera to the walk controller, which descends smoothly from the current view.
+        pending.current = { stopId: id, fly: !reduced };
         useTour.setState({ mode: 'guided' });
         return;
       }
       const from = walk.current?.pose();
       if (!from) return;
       const p = findPath(from, { x: s.position[0], y: s.position[1], z: s.position[2] });
-      const len = p ? pathLength(p) : Infinity;
       if (!p || reduced) {
-        useTour.setState({ transition: p ? null : `Moving to ${s.name}` });
-        await new Promise((r) => setTimeout(r, reduced ? 50 : 500));
+        if (!p) {
+          useTour.setState({ transition: `Moving to ${s.name}` });
+          await fadeVeil(1, 300);
+        }
         walk.current?.setPose(s.position[0], s.position[1], s.position[2], look);
-        useTour.setState({ transition: null });
+        if (!p) {
+          await fadeVeil(0, 300);
+          useTour.setState({ transition: null });
+        }
         return;
       }
-      const speed = Math.max(3, Math.min(14, len / 7));
-      const ok = await walk.current?.walkTo(s.position[0], s.position[1], s.position[2], look, speed);
-      if (!ok && useTour.getState().stopId === id) {
-        /* interrupted by the user — leave them where they are */
-      }
+      await walk.current?.walkTo(s.position[0], s.position[1], s.position[2], look);
     };
+    tourBus.skip = () => walk.current?.skip();
     tourBus.aerial = async () => {
+      const pose = walk.current?.pose();
+      const inside = pose ? isIndoorPoint(pose.x, pose.y, pose.z) : false;
+      if (inside && !reduced) {
+        useTour.setState({ transition: 'Returning to the aerial view' });
+        await fadeVeil(1, 300);
+      }
       const p = camera.position.clone();
-      useTour.setState({ mode: 'aerial', featureId: null });
+      if (inside) p.y += 24;
+      useTour.setState({ mode: 'aerial', featureId: null, traveling: false });
       requestAnimationFrame(async () => {
         const c = rig.current?.controls();
         if (!c) return;
         const dir = new THREE.Vector3();
         camera.getWorldDirection(dir);
-        await c.setLookAt(p.x, p.y, p.z, p.x + dir.x * 10, p.y + dir.y * 10, p.z + dir.z * 10, false);
+        await c.setLookAt(p.x, p.y, p.z, p.x + dir.x * 10, p.y + dir.y * 10 - (inside ? 6 : 0), p.z + dir.z * 10, false);
+        if (inside) {
+          useTour.setState({ transition: null });
+          void fadeVeil(0, 350);
+        }
         await rig.current?.preset('home');
       });
     };
@@ -129,16 +139,12 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
       const s = stopById(useTour.getState().stopId);
       if (s) walk.current?.setPose(s.position[0], s.position[1], s.position[2], new THREE.Vector3(...s.lookAt));
     };
-    tourBus.lookAt = (pt) => {
-      const pose = walk.current?.pose();
-      if (!pose) return;
-      walk.current?.setPose(pose.x, pose.y, pose.z, new THREE.Vector3(...pt));
-    };
+    tourBus.lookAt = (pt) => walk.current?.lookAt(new THREE.Vector3(...pt));
     tourBus.enterWalk = () => {
       const cur = useTour.getState();
       if (cur.mode === 'aerial') {
         const s = stopById(cur.stopId) ?? tourStops[0];
-        pending.current = { stopId: s.id };
+        pending.current = { stopId: s.id, fly: !reduced };
         useTour.setState({ stopId: s.id, mode: 'walk' });
       } else useTour.setState({ mode: 'walk' });
     };
@@ -166,6 +172,15 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
       )}
     </>
   );
+}
+
+/** True when a point is inside a roofed room (concourse, team wing, press level…). */
+function isIndoorPoint(x: number, y: number, z: number): boolean {
+  return rooms.some((r) => insideRect(r.rect, x, z) && Math.abs(r.floorY - y) < 0.6);
+}
+
+function isIndoor(s: TourStop): boolean {
+  return s.floor === ('press' as Level) || isIndoorPoint(s.position[0], s.position[1], s.position[2]);
 }
 
 function NorthFromCamera({ north }: { north: React.RefObject<HTMLDivElement | null> }) {
@@ -206,7 +221,7 @@ export function TourHotspots() {
         ))}
       </div>
     );
-  if (!stop || t.transition) return null;
+  if (!stop || t.transition || t.traveling) return null;
   return (
     <div className="anchor-layer">
       {stop.features.map((f, i) => (

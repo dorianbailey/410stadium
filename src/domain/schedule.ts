@@ -1,7 +1,7 @@
-// Deterministic sequencing engine. Planned progress uses a season-aware planning allowance;
+// Deterministic sequencing engine for the proposed 2027–2030 schedule. Planned progress uses a season-aware planning allowance;
 // simulated progress uses the synthetic daily weather sample. Nothing is forced to finish on time.
 
-import type { DayWeather, GroupId, MonthSummary, ScenarioId, Snapshot, Task, TaskDayStatus, TaskSnapshot, WeatherMode, Sensitivity, Environment } from './types';
+import type { DayWeather, GroupId, MonthSummary, Snapshot, Task, TaskDayStatus, TaskSnapshot, WeatherMode, Sensitivity, Environment } from './types';
 import { TASKS, parseDep } from './tasks';
 import { checkDag } from './validation';
 import { dayStatus, idleStatus } from './activity';
@@ -46,12 +46,11 @@ export function planningFactor(month: number, env: Environment, sens: Sensitivit
 }
 
 const COMBOS: [Environment, Sensitivity][] = [];
-for (const t of [...TASKS['concept-four-year'], ...TASKS['proposal-baseline']]) {
+for (const t of TASKS) {
   if (!COMBOS.some(([e, s]) => e === t.environment && s === t.sensitivity)) COMBOS.push([t.environment, t.sensitivity]);
 }
 
 export interface ScheduleResult {
-  scenarioId: ScenarioId;
   mode: WeatherMode;
   seed: number;
   tasks: Task[];
@@ -67,11 +66,11 @@ export interface ScheduleResult {
 
 const resultCache = new Map<string, ScheduleResult>();
 
-export function runSchedule(scenarioId: ScenarioId, mode: WeatherMode, seed = WEATHER_SEED): ScheduleResult {
-  const key = `${scenarioId}|${mode}|${seed}`;
+export function runSchedule(mode: WeatherMode, seed = WEATHER_SEED): ScheduleResult {
+  const key = `${mode}|${seed}`;
   const hit = resultCache.get(key);
   if (hit) return hit;
-  const tasks = TASKS[scenarioId];
+  const tasks = TASKS;
   const { order, errors } = checkDag(tasks);
   if (errors.length) throw new Error(errors.join('; '));
   const weather = generateWeather(SIM_START, SIM_END, mode, seed);
@@ -121,7 +120,6 @@ export function runSchedule(scenarioId: ScenarioId, mode: WeatherMode, seed = WE
   };
 
   const result: ScheduleResult = {
-    scenarioId,
     mode,
     seed,
     tasks,
@@ -258,6 +256,20 @@ export function snapshotForDay(r: ScheduleResult, iso: string, monthIndex: numbe
 export function snapshotForMonth(r: ScheduleResult, monthIndex: number): Snapshot {
   const m = r.months[Math.max(0, Math.min(r.months.length - 1, monthIndex))];
   return snapshotForDay(r, m.featuredDate, monthIndex);
+}
+
+/** First simulated day a task reaches 100 %, or null if it is still open at the end of the preview. */
+export function simulatedFinish(r: ScheduleResult, id: string): string | null {
+  const i = r.tasks.findIndex((t) => t.id === id);
+  const d = i < 0 ? -1 : r.simulated[i].findIndex((v) => v >= 1);
+  return d >= 0 ? r.weather[d].date : null;
+}
+
+/** First simulated day a task makes progress, or null. */
+export function simulatedStart(r: ScheduleResult, id: string): string | null {
+  const i = r.tasks.findIndex((t) => t.id === id);
+  const d = i < 0 ? -1 : r.simulated[i].findIndex((v) => v > 0);
+  return d >= 0 ? r.weather[d].date : null;
 }
 
 /** Calendar position of a month index within the 48-month window (0..1). */

@@ -387,6 +387,100 @@ main {
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
 }
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.year-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.year-card h3 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--navy);
+}
+.year-card__scope {
+  font-weight: 650;
+  margin: 0;
+}
+.year-card h4 {
+  margin: 6px 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.year-card ul {
+  margin: 0;
+  padding-left: 18px;
+  flex: 1;
+}
+.year-card .btn {
+  align-self: flex-start;
+}
+@media (max-width: 1100px) {
+  .year-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .year-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.hero-facts span {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+.fab-applied {
+  margin: 0;
+  padding: 12px var(--space-3) 0;
+}
+.year-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.year-list > div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+}
+.year-list dt {
+  font-weight: 800;
+  color: var(--navy);
+}
+.year-list dd {
+  margin: 0;
+}
+.tm-schedule {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  color: var(--navy);
+}
+.tm-schedule small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.year-scope {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--navy);
+  background: var(--gray);
+  border-radius: 4px;
+}
 @media (max-width: 900px) {
   .grid-2,
   .grid-3 {
@@ -1766,13 +1860,22 @@ figure.snow-chart {
 .transition-veil {
   position: absolute;
   inset: 0;
-  background: rgba(4, 30, 66, 0.92);
+  background: #041e42;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   z-index: 8;
+  opacity: 0;
+  pointer-events: none;
+}
+.skip-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 7;
 }
 .help-overlay {
   position: absolute;

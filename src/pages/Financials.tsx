@@ -126,11 +126,13 @@ export default function Financials() {
         <div className="panel">
           <h3>What this price assumes</h3>
           <ul className="small">
-            <li>All permits are assumed acquired before physical work, so there is no permit line item.</li>
+            <li>All permits are assumed to have already been acquired, so there is no permit line item.</li>
             <li>No new funding sources, financing, naming-rights or revenue commitments are assumed.</li>
-            <li>Classroom contract terms: fixed proposed price, with full payment due upon signing the classroom agreement — a course scenario term, not an industry norm.</li>
+            <li>Contract terms: a fixed proposed price of $43,500,000, with full payment due upon signing.</li>
             <li>Facility capacity: 3,000–5,000 seats required; the model uses 4,000 illustrative positions. Dividing the total by 4,000 (≈ $10,875 per position) describes this concept only and is not a benchmark or a price per seat.</li>
-            <li>Extending to a four-year schedule could change general conditions, labor, escalation and weather protection costs; the $43.5M has not been validated for that scenario.</li>
+            <li>JE Dunn will evaluate these allocations against final specifications and the revised four-year schedule (January 2027 – December 2030) through its preconstruction cost planning.</li>
+            <li>The stadium is designed for future expansion and energy-efficient operation.</li>
+            <li>Budget allocations are conceptual estimates; the revised duration, site conditions and associated costs require validation before a binding construction agreement.</li>
           </ul>
         </div>
         <div className="panel">

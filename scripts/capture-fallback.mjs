@@ -31,7 +31,7 @@ const grab = async (name) => {
   console.log('wrote', name);
 };
 
-await page.goto(BASE + '#/construction?scenario=concept&m=0&weather=normal');
+await page.goto(BASE + '#/construction?m=0&weather=normal');
 await page.waitForSelector('[data-ready="true"]', { timeout: 90_000 });
 await page.evaluate(() => window.__viewer.getState().set({ layers: { ...window.__viewer.getState().layers, labels: false } }));
 for (const p of PHASES) {

@@ -15,7 +15,9 @@ test('home renders hero, figures and CTAs before 3D, then the live time machine'
   await expect(page.getByRole('link', { name: 'Tour the completed stadium' })).toBeVisible();
   await waitViewer(page);
   await expect(page.getByRole('slider', { name: 'Construction month' })).toBeVisible();
-  await expect(page.getByText(/Illustrative four-year physical construction scenario, 2027–2030/)).toBeVisible();
+  await expect(page.getByText(/Proposed four-year construction schedule: January 2027 through December 2030, with a target opening in Fall 2030/)).toBeVisible();
+  await expect(page.locator('.hero-facts')).toContainText('northwestern side of campus');
+  await expect(page.locator('.hero-facts')).toContainText('Target opening Fall 2030');
   // Direct close, no "next meeting"
   await expect(page.getByRole('button', { name: /Accept the proposal \(classroom demonstration\)/ })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/next meeting|schedule a meeting/i);

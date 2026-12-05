@@ -1,13 +1,13 @@
 # 410stadium — Behrend Stadium construction time machine & virtual tour
 
-An interactive classroom sales proposal: **JE Dunn Construction** presenting a 3,000–5,000-seat multi-sport stadium to **Penn State Behrend** (the buyer, played by the professor). Independent academic project — not an official JE Dunn bid, Penn State project, endorsement or signed agreement.
+An interactive classroom sales proposal: **JE Dunn Construction** presenting a 3,000–5,000-seat multi-sport stadium at Behrend Fields, on the northwestern side of campus, to **Penn State Behrend** (the buyer, played by the professor). Construction runs January 2027 through December 2030 with a target opening in Fall 2030, for a fixed proposed price of $43.5 million including a $3.5 million contingency. Independent academic project — not an official JE Dunn bid, Penn State project, endorsement or signed agreement.
 
 **Live site:** https://dorianbailey.github.io/410stadium/
 
 ## What it does
 
-- **Construction time machine** (home page and `#/construction`): scrub all 48 months from January 2027 to December 2030 on one procedural 3D model. A dependency-aware schedule engine and deterministic synthetic Erie weather drive what you see: excavation, foundations under curing blankets, steel with a crane, precast risers, enclosure, interiors, field, seating and commissioning. Switch between the illustrative **four-year concept (2027–2030)** and the **written proposal baseline (Fall 2029–Fall 2030)**, and between normal, heavy lake-effect and mild winters.
-- **Virtual tour** (`#/tour`): the same model in its completed state. Aerial orbit, fly-down to 15 stops, guided walking along collision-checked routes, free walk mode (WASD/arrows, drag to look, optional mouse look, click-to-move, on-screen touch pad), a floor-plan mini-map and an elevator transition to the press level.
+- **Construction time machine** (home page and `#/construction`): scrub all 48 months of the proposed four-year schedule, January 2027 to December 2030, on one procedural 3D model. A dependency-aware schedule engine and deterministic synthetic Erie weather drive what you see, following the proposal's scope for each year: 2027 surveying, mobilization, grading, drainage and early foundations; 2028 foundation completion, underground utilities, structural steel and grandstands; 2029 enclosure, roofing, building systems and interior construction; 2030 locker rooms, concessions, seating, playing surface, testing and staff training, with the Fall 2030 opening and closeout by year-end. Compare normal, heavy lake-effect and mild winters.
+- **Virtual tour** (`#/tour`): the same model in its completed state. Aerial orbit, a smooth descent to 15 stops, guided walking along collision-checked routes (the camera faces where it is going, slows for corners, doorways, stairs and ramps, and rides the elevator behind a fade), free walk mode (WASD/arrows, drag to look, optional mouse look, click-to-move, on-screen touch pad) and a floor-plan mini-map.
 - **Why JE Dunn**, **Financials**, **Final proposal**, **Sources & assumptions** pages, with in-line citations to JE Dunn, NWS, OSHA, ACI and Penn State pages.
 
 ## Quick start
@@ -24,10 +24,10 @@ Classroom backup: if the network fails, run `npm run build && npm run preview` o
 
 | Script | Purpose |
 |---|---|
-| `npm run validate:data` | Budget arithmetic (integer USD), seating, climate normals, timeline coverage, sources |
+| `npm run validate:data` | Budget arithmetic (integer USD), seating, climate normals, the proposal's schedule, contract terms and location, sources; scans the source and docs for superseded schedule wording |
 | `npm run verify:scene` | Scene manifest vs. scene groups, tasks and tour stops |
 | `npm run typecheck` / `npm run lint` | TypeScript and ESLint |
-| `npm test` | Vitest: budget, weather, schedule, seating/geometry, navigation and collision (41 tests) |
+| `npm test` | Vitest: budget, weather, schedule, seating/geometry, navigation, collision and guided-movement comfort (62 tests) |
 | `npm run test:e2e` | Playwright against the production preview (routes, controls, deep links, tour, axe, fallback, print, responsive) |
 | `node scripts/capture-fallback.mjs` | Re-render the fallback/poster images from the model (needs `npm run preview` running) |
 
@@ -38,15 +38,16 @@ Classroom backup: if the network fails, run `npm run build && npm run preview` o
 
 ## Changing the content
 
-- **Budget, seats, contract terms:** `src/data/project.json` (single source; validated by `validate:data` and unit tests).
-- **Climate normals:** `src/data/climate.json`. **Timeline quarters:** `src/data/timeline.json`. **Task dates and dependencies:** `src/domain/tasks.ts`.
+- **Budget, seats, contract terms, location:** `src/data/project.json` (single source; validated by `validate:data` and unit tests).
+- **Climate normals:** `src/data/climate.json`. **Schedule (year-by-year scope from the proposal, quarters):** `src/data/timeline.json`. **Task dates and dependencies:** `src/domain/tasks.ts`.
+- **Guided movement tuning (speeds, turn rate, elevator fade):** `GUIDE` in `src/scenes/routeFollower.ts`.
 - **Architecture:** `src/scenes/layout.ts` drives geometry, collision, the mini-map and tour-stop validation together. Seat counts come from `SEATING` and are verified to total 4,000.
 - **Tour stops:** `src/data/tour.json` (names) + `src/scenes/tourStops.ts` (positions, copy, features). Tests confirm every stop is walkable and connected.
 - **Sales copy & sources:** `src/data/content.ts`, `src/data/sources.json`.
 
 ## Deep links
 
-`#/construction?scenario=concept|baseline&m=0..47&weather=normal|heavy|mild&coord=1&focus=<group>` · `#/tour?stop=<id>&mode=walk&budget=<category>` · `#/financials?cat=<category>`. Invalid values fall back safely.
+`#/construction?m=0..47&weather=normal|heavy|mild&coord=1&focus=<group>` · `#/tour?stop=<id>&mode=walk&budget=<category>` · `#/financials?cat=<category>`. Invalid values fall back safely.
 
 ## Deployment
 
@@ -57,7 +58,7 @@ GitHub Actions (`.github/workflows/ci-pages.yml`) validates data, typechecks, li
 - **Site placement is schematic.** No verified WGS84 anchor, licensed aerial imagery or DEM was available, so the terrain is a flat plane and context features (track, Bayfront Connector, adjacent fields) are placed by relative position from the official campus map. See `docs/assumptions.md`.
 - **The team blueprint was not in the handoff.** The layout is an original concept to the stated assumptions and should be overridden by the verified blueprint.
 - **Weather is synthetic** and illustrative; work-status thresholds are demo parameters, not OSHA/ACI or engineering criteria.
-- **Neither schedule is a contractor schedule.** The compressed written baseline slips in the model because there is little float; the four-year scenario is a visualization, not a contract change, and its cost is unvalidated.
+- **The schedule is not a contractor schedule.** The proposal sets the scope for each year; month-level task dates are this site's sequencing within those years. As the proposal notes, budget allocations are conceptual estimates and the revised duration, site conditions and associated costs require validation before a binding construction agreement.
 - **Not code-reviewed design.** Egress, ADA, structural, MEP and stormwater design are out of scope.
 - The 3D view uses WebGL; without it, a labeled fallback (renders from this model plus all text content) is shown.
 

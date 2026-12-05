@@ -5,32 +5,49 @@ import { FinalClose } from '../features/sales/FinalClose';
 import { ConceptNotice } from '../components/LoadingState';
 import { FABS } from '../data/content';
 import { SourceLink } from '../components/SourceLink';
+import { SCHEDULE } from '../features/construction/phase';
 
 export default function Proposal() {
   return (
     <div className="page narrow">
       <p className="eyebrow">Final proposal · classroom agreement summary</p>
       <h1>Penn State Behrend Multi-Sport Stadium</h1>
-      <p className="lede">JE Dunn Construction&apos;s final proposal to Penn State Behrend for a 3,000–5,000-seat multi-sport stadium at Behrend Fields.</p>
+      <p className="lede">JE Dunn Construction&apos;s final proposal to Penn State Behrend for a 3,000–5,000-seat multi-sport stadium at Behrend Fields, with a four-year project schedule from January 2027 through December 2030 and a target opening in Fall 2030.</p>
       <p className="no-print">
         <button className="btn" onClick={() => window.print()}>Print or save as PDF</button>
       </p>
 
       <section className="panel" aria-labelledby="terms-h">
-        <h2 id="terms-h">Terms</h2>
+        <h2 id="terms-h">Revised contract terms</h2>
         <div className="table-wrap">
           <table>
             <tbody>
-              <tr><th scope="row">Price</th><td>Fixed proposed price of <strong>{formatUSD(PROPOSED_USD)}</strong> ({formatUSD(HEADROOM_USD)} below the {formatUSD(CAP_USD)} maximum), including a {formatUSD(RESERVE_USD)} contingency reserve.</td></tr>
+              <tr><th scope="row">Price</th><td>{project.contract.price} ({formatUSD(HEADROOM_USD)} below the {formatUSD(CAP_USD)} maximum), including a {formatUSD(RESERVE_USD)} contingency reserve.</td></tr>
               <tr><th scope="row">Payment</th><td>{project.contract.payment}.</td></tr>
-              <tr><th scope="row">Construction</th><td>{project.contract.construction}, per the written proposal. The site&apos;s four-year visualization (2027–2030) is an illustrative alternative, not a change to these dates.</td></tr>
-              <tr><th scope="row">Scope</th><td>Spectator seating (3,000–5,000 required; 4,000 positions in the illustrative model), multi-sport athletic facilities and playing surface, home and visitor locker rooms, athletic training and equipment storage, concessions, restrooms, press box, accessibility features, stadium technology and a recognition wall. Designed to allow future expansion (not funded).</td></tr>
-              <tr><th scope="row">Handover</th><td>{project.contract.handover.join('; ')}.</td></tr>
-              <tr><th scope="row">Correction period</th><td>{project.contract.warranty}.</td></tr>
-              <tr><th scope="row">Assumptions</th><td>All permits acquired before physical work (no permit line item). No new funding sources assumed.</td></tr>
+              <tr><th scope="row">Project period</th><td>{project.contract.projectPeriod}.</td></tr>
+              <tr><th scope="row">Target opening</th><td>{project.contract.targetOpening}, with closeout by year-end.</td></tr>
+              <tr><th scope="row">Location</th><td>{project.site.location}. The final footprint and orientation remain subject to site verification.</td></tr>
+              <tr><th scope="row">Scope</th><td>{project.contract.scope}.</td></tr>
+              <tr><th scope="row">After construction</th><td>The original one-year correction period, system commissioning, seasonal tuning, and facility staff training provisions remain in effect.</td></tr>
+              <tr><th scope="row">Assumptions</th><td>Required capacity of 3,000–5,000 seats. All permits are assumed to have already been acquired, so there is no permit line item.</td></tr>
+              <tr><th scope="row">3D concept model</th><td>A conceptual 4,000-seat stadium within the required range: two grandstands, home and visitor locker rooms, athletic training and equipment storage, concessions, restrooms, a press box, accessible seating and routes, field lighting, a scoreboard and a recognition wall. {project.designIntent}.</td></tr>
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="panel" style={{ marginTop: 20 }} aria-labelledby="sched-h">
+        <h2 id="sched-h">Four-year construction schedule (2027–2030)</h2>
+        <dl className="year-list">
+          {SCHEDULE.years.map((y) => (
+            <div key={y.year}>
+              <dt>{y.year}</dt>
+              <dd>{y.scope}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="small">{SCHEDULE.weatherPlan}</p>
+        <p className="no-print small"><Link to="/construction">See every month in 3D →</Link></p>
       </section>
 
       <section className="panel" style={{ marginTop: 20 }} aria-labelledby="budget-h">
@@ -47,7 +64,7 @@ export default function Proposal() {
             </tfoot>
           </table>
         </div>
-        <p className="tiny muted">The allocations are proposed estimates, not a verified contractor cost estimate.</p>
+        <p className="tiny muted">{project.contract.validation}</p>
       </section>
 
       <section className="panel" style={{ marginTop: 20 }} aria-labelledby="why-h">
