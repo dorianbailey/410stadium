@@ -2241,44 +2241,6 @@ figure.snow-chart {
   table.stack-sm tfoot td {
     border-top: 0 !important;
   }
-  /* Segmented controls: equal cells in a grid instead of ragged wrapping */
-  .tm-controls .seg {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 1fr;
-  }
-  .tm-controls .seg--small {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .tm-controls .seg button {
-    width: 100%;
-    text-align: center;
-    border-left: 0 !important;
-    border-top: 1px solid var(--gray-3);
-  }
-  .tm-controls .seg--small button {
-    border-left: 1px solid var(--gray-3) !important;
-    padding: 6px 4px;
-  }
-  .tm-controls .seg--small button:nth-child(3n + 1) {
-    border-left: 0 !important;
-  }
-  .tm-controls .seg button:first-child,
-  .tm-controls .seg--small button:nth-child(-n + 3) {
-    border-top: 0;
-  }
-  .tm-controls .seg--weather {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .tm-controls .seg--weather button {
-    border-top: 0;
-    border-left: 1px solid var(--gray-3) !important;
-    font-size: 0.78rem;
-    padding: 6px 4px;
-  }
-  .tm-controls .seg--weather button:first-child {
-    border-left: 0 !important;
-  }
   /* Keep the concept notice clear of the viewer tool buttons */
   .viewer .hud-tools {
     bottom: 34px;
@@ -2298,5 +2260,224 @@ figure.snow-chart {
   }
   .hero-facts span {
     border-radius: 10px;
+  }
+}
+
+/* ---------- Timeline controls & info tabs (simplified) ---------- */
+.tm-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tm-row--main {
+  justify-content: space-between;
+}
+.tm-play {
+  min-width: 96px;
+}
+.tm-row--weather {
+  gap: 10px;
+}
+.tm-row--weather .seg {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 420px;
+}
+.tm-row--weather .seg button {
+  text-align: center;
+  padding: 6px 8px;
+  min-height: 40px;
+}
+.tm-options {
+  border-top: 1px solid var(--gray-2);
+  padding-top: 8px;
+}
+.tm-options > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--blue);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  list-style: none;
+}
+.tm-options > summary::-webkit-details-marker {
+  display: none;
+}
+.tm-options > summary::before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.tm-options[open] > summary::before {
+  content: '–';
+}
+.tm-options-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 0 4px;
+}
+.opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.opt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.tm-options .seg--small {
+  display: flex;
+  flex-wrap: wrap;
+}
+.tm-tabs {
+  margin-top: var(--space-3);
+}
+.tm-tablist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--gray-2);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+  max-width: 520px;
+}
+.tm-tablist button {
+  font: inherit;
+  font-weight: 750;
+  font-size: 0.92rem;
+  color: var(--navy);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.tm-tablist button[aria-selected='true'] {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(4, 30, 66, 0.18);
+}
+.tm-tabs [role='tabpanel'] {
+  margin-top: 10px;
+}
+.tm-tabs .panel {
+  max-width: 760px;
+}
+.tm-tabs .panel h3 {
+  font-size: 1.25rem;
+  margin: 2px 0 4px;
+}
+.phase-work {
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.progress2 {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.progress2 > div {
+  display: grid;
+  grid-template-columns: 84px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--navy);
+}
+.progress2 b {
+  text-align: right;
+}
+.progress2 .bar {
+  margin: 0;
+}
+.opening {
+  margin: 8px 0 0;
+}
+.jed-panel .gate {
+  color: var(--deep);
+  margin-top: 8px;
+}
+.wx-compact {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wx-compact section {
+  background: var(--gray);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.wx-compact section.sim {
+  background: #fffaf1;
+  border: 1px dashed #e9c37c;
+}
+.wx-compact h4 {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.wx-compact .big {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 0 0 2px;
+}
+.wx-compact .small {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .tm-controls {
+    padding: 12px;
+    gap: 10px;
+  }
+  .years {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .years button {
+    min-width: 0;
+  }
+  .tm-row--main {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .tm-play {
+    min-width: 84px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .tm-row--weather .seg {
+    max-width: none;
+  }
+  .tm-options .seg--small button {
+    flex: 1 1 30%;
+    text-align: center;
+    padding: 6px 4px;
+  }
+  .wx-compact .big {
+    font-size: 1rem;
   }
 }

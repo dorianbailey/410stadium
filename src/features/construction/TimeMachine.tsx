@@ -9,7 +9,7 @@ import { CameraRig, type CameraRigHandle } from '../../scenes/CameraRig';
 import { ContextLabels } from '../../scenes/ContextLabels';
 import { AnchorProjector } from '../../scenes/ScreenAnchors';
 import { TimelineControls } from './TimelineControls';
-import { PhasePanel } from './PhasePanel';
+import { JedPanel, PhasePanel } from './PhasePanel';
 import { WeatherPanel } from './WeatherPanel';
 import { formatISO, formatMonthIndex } from '../../domain/calendar';
 import { dayCondition } from '../../domain/weather';
@@ -56,6 +56,55 @@ function useUrlState() {
     if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [st.month, st.weather, st.layers.coordination, st.playing]);
+}
+
+const TABS = [
+  { id: 'progress', label: 'Progress' },
+  { id: 'weather', label: 'Weather' },
+  { id: 'jedunn', label: 'JE Dunn' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+/** Three short tabs instead of long stacked panels. Inactive panels stay in the DOM (hidden). */
+function InfoTabs({ id, children }: { id: string; children: Record<TabId, React.ReactNode> }) {
+  const [tab, setTab] = useState<TabId>('progress');
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (dir: number) => {
+    const i = (TABS.findIndex((t) => t.id === tab) + dir + TABS.length) % TABS.length;
+    setTab(TABS[i].id);
+    refs.current[i]?.focus();
+  };
+  return (
+    <div className="tm-tabs">
+      <div className="tm-tablist" role="tablist" aria-label="Details for this month">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            role="tab"
+            id={`${id}-tab-${t.id}`}
+            aria-controls={`${id}-panel-${t.id}`}
+            aria-selected={tab === t.id}
+            tabIndex={tab === t.id ? 0 : -1}
+            onClick={() => setTab(t.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') move(1);
+              if (e.key === 'ArrowLeft') move(-1);
+            }}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {TABS.map((t) => (
+        <div key={t.id} role="tabpanel" id={`${id}-panel-${t.id}`} aria-labelledby={`${id}-tab-${t.id}`} hidden={tab !== t.id}>
+          {children[t.id]}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
@@ -171,17 +220,20 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
         </ViewerShell>
       </div>
       <p className="tm-caption">
-        Proposed four-year construction schedule: January 2027 through December 2030, with a target opening in Fall 2030 and closeout by year-end. Month-level sequencing, simulated weather and the 3D model are illustrative.
+        Proposed schedule: January 2027 – December 2030, target opening Fall 2030. Sequencing, weather and model are illustrative.
       </p>
       <TimelineControls result={result} snapshot={snapshot} variant={variant} />
-      <div className="tm-panels">
-        <PhasePanel snapshot={snapshot} result={result} />
-        <WeatherPanel snapshot={snapshot} result={result} compact={variant === 'hero'} />
-      </div>
+      <InfoTabs id={variant}>
+        {{
+          progress: <PhasePanel snapshot={snapshot} result={result} />,
+          weather: <WeatherPanel snapshot={snapshot} result={result} />,
+          jedunn: <JedPanel snapshot={snapshot} />,
+        }}
+      </InfoTabs>
       {variant === 'hero' && (
         <p className="tm-more">
           <Link className="btn btn--ghost" to={`/construction?m=${v.month}&weather=${v.weather}`}>
-            Open the full construction view: year-by-year schedule, weather methodology and risk register →
+            Full construction view →
           </Link>
         </p>
       )}

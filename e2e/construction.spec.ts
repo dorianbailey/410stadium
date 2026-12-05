@@ -5,10 +5,10 @@ test('deep link sets month and weather; invalid params fall back; legacy schedul
   await page.goto('./#/construction?scenario=baseline&m=30&weather=heavy');
   await waitViewer(page);
   await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('30');
-  await expect(page.getByRole('button', { name: 'Heavy lake-effect stress test' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Heavy snow' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page).not.toHaveURL(/scenario=/);
   await expect(page.getByRole('button', { name: /Written proposal|Four-year concept/ })).toHaveCount(0);
-  await expect(page.locator('.tm-schedule')).toContainText('Proposed schedule: January 2027 – December 2030');
+  await expect(page.locator('.tm-caption').first()).toContainText('Proposed schedule: January 2027 – December 2030');
   await page.goto('./#/construction?m=999&weather=sunny');
   await waitViewer(page);
   const v = await page.getByRole('slider', { name: 'Construction month' }).inputValue();
@@ -36,12 +36,12 @@ test('slider keyboard, prev/next, years, play/pause stopping at the end', async 
   await page.keyboard.press(' ');
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.keyboard.press(' ');
-  await expect(page.getByRole('button', { name: /^Play/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Play|Replay)$/ })).toBeVisible();
   // Play at 4× from month 44 restarts from January 2027 by design; from 40 it runs to the end and stops.
   await page.evaluate(() => (window as unknown as { __viewer: { getState: () => { set: (p: object) => void } } }).__viewer.getState().set({ month: 42, speed: 4 }));
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(slider).toHaveValue('47', { timeout: 15_000 });
-  await expect(page.getByRole('button', { name: /^Play/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Play|Replay)$/ })).toBeVisible();
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -58,7 +58,7 @@ test('weather switch changes the simulated state; reverse scrub restores it; pan
   // A winter month changes with the weather mode
   await page.getByRole('slider', { name: 'Construction month' }).fill('13');
   const normalFeb = await page.locator('.weather-panel').innerText();
-  await page.getByRole('button', { name: 'Heavy lake-effect stress test' }).click();
+  await page.getByRole('button', { name: 'Heavy snow' }).click();
   await expect.poll(() => page.locator('.weather-panel').innerText()).not.toBe(normalFeb);
   // Heavy winter: January 2028 holds exterior work
   await page.goto('./#/construction?m=12&weather=heavy');
@@ -71,11 +71,12 @@ test('weather switch changes the simulated state; reverse scrub restores it; pan
 test('before/after uses the same camera and labels the comparison', async ({ page }) => {
   await page.goto('./#/construction?m=30&weather=normal');
   await waitViewer(page);
-  await page.getByRole('button', { name: 'Completed design' }).click();
+  await page.getByText('More controls').click();
+  await page.getByRole('button', { name: 'Completed', exact: true }).click();
   await expect(page.locator('.hud-chip')).toContainText('Completed design');
   await page.getByRole('button', { name: 'Before', exact: true }).click();
   await expect(page.locator('.hud-chip')).toContainText('Existing site');
-  await page.getByRole('button', { name: 'Simulated work to date' }).click();
+  await page.getByRole('button', { name: 'Now', exact: true }).click();
   await expect(page.locator('.hud-chip')).toContainText('2029');
 });
 

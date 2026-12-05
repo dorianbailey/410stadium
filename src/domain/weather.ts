@@ -23,6 +23,9 @@ export const SNOW_MULTIPLIER: Record<WeatherMode, number> = { normal: 1, mild: 0
 /** Winter-month (Nov–Mar) temperature offsets in °F, demo-only. */
 export const TEMP_OFFSET_F: Record<WeatherMode, number> = { normal: 0, mild: 3, heavy: -3 };
 
+/** Short labels for compact controls. */
+export const WEATHER_MODE_SHORT: Record<WeatherMode, string> = { normal: 'Normal', heavy: 'Heavy snow', mild: 'Mild' };
+
 export const WEATHER_MODE_LABEL: Record<WeatherMode, string> = {
   normal: 'Normal (illustrative)',
   heavy: 'Heavy lake-effect stress test',

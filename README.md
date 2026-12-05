@@ -34,7 +34,7 @@ Classroom backup: if the network fails, run `npm run build && npm run preview` o
 
 ## Controls
 
-- **Timeline:** slider (← → keys), Space plays/pauses when the slider is focused, year buttons, previous/next month, speed 0.5–4×, loop, before/after, camera presets, layers (labels, context, work limits, equipment, design preview, coordination view, roof cutaway, future expansion reserve). The hero viewer only captures the mouse after "Click to explore in 3D"; Esc releases it.
+- **Timeline:** slider (← → keys), Space plays/pauses when the slider is focused, year buttons, previous/next month, Play and the Winter mode up front; under **More controls**: before/after, camera presets, speed 0.5–4×, loop, restart and layers (labels, context, work limits, equipment, design preview, coordination view, roof cutaway, future expansion reserve). The hero viewer only captures the mouse after "Click to explore in 3D"; Esc releases it.
 - **Tour:** Aerial / Guided / Walk modes; W A S D or arrows to walk, Shift to go faster, Q/E to turn, drag to look, click a floor to walk there, Esc releases mouse look and then returns to aerial.
 
 ## Changing the content

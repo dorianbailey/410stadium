@@ -15,7 +15,7 @@ test('home renders hero, figures and CTAs before 3D, then the live time machine'
   await expect(page.getByRole('link', { name: 'Tour the completed stadium' })).toBeVisible();
   await waitViewer(page);
   await expect(page.getByRole('slider', { name: 'Construction month' })).toBeVisible();
-  await expect(page.getByText(/Proposed four-year construction schedule: January 2027 through December 2030, with a target opening in Fall 2030/)).toBeVisible();
+  await expect(page.getByText(/Proposed schedule: January 2027 – December 2030, target opening Fall 2030/)).toBeVisible();
   await expect(page.locator('.hero-facts')).toContainText('northwestern side of campus');
   await expect(page.locator('.hero-facts')).toContainText('Target opening Fall 2030');
   // Direct close, no "next meeting"
@@ -31,7 +31,7 @@ test('demo route steps drive the time machine', async ({ page }) => {
   await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('0');
   await page.getByRole('button', { name: /Winter 2028 lake-effect stress test/ }).click();
   await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('12');
-  await expect(page.getByRole('button', { name: 'Heavy lake-effect stress test' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Heavy snow' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('accept-proposal demonstration collects nothing and is clearly labeled', async ({ page }) => {
