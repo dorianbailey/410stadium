@@ -87,8 +87,10 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
         const dir = new THREE.Vector3(s.position[0] - s.lookAt[0], 0, s.position[2] - s.lookAt[2]).normalize();
         const above = new THREE.Vector3(s.position[0] + dir.x * 6, s.position[1] + eye + 10, s.position[2] + dir.z * 6);
         if (!reduced) {
-          await rig.current?.flyTo(above, look, true);
-          await rig.current?.flyTo(new THREE.Vector3(s.position[0], s.position[1] + eye, s.position[2]), look, true);
+          // Never hang if the tab is throttled (background tabs pause animation frames).
+          const within = (p: Promise<void> | undefined, ms: number) => Promise.race([p ?? Promise.resolve(), new Promise<void>((r) => setTimeout(r, ms))]);
+          await within(rig.current?.flyTo(above, look, true), 2200);
+          await within(rig.current?.flyTo(new THREE.Vector3(s.position[0], s.position[1] + eye, s.position[2]), look, true), 1800);
         }
         pending.current = { stopId: id };
         useTour.setState({ mode: 'guided' });

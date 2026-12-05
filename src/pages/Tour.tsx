@@ -81,7 +81,13 @@ export default function Tour() {
     linkApplied.current = true;
     if (s) {
       useTour.setState({ stopId: s.id });
-      const go = () => (tourBus.ready ? tourBus.goTo(s.id) : setTimeout(go, 100));
+      const wantWalk = params.get('mode') === 'walk';
+      const go = (): unknown =>
+        tourBus.ready
+          ? Promise.resolve(tourBus.goTo(s.id)).then(() => {
+              if (wantWalk) useTour.setState({ mode: 'walk' });
+            })
+          : setTimeout(go, 100);
       go();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -89,12 +95,13 @@ export default function Tour() {
   // Reflect the selected stop in the URL.
   useEffect(() => {
     if (!ready || !linkApplied.current) return;
-    const next = new URLSearchParams(params);
+    // Build from the live URL (router state can lag a store update within the same commit).
+    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const next = new URLSearchParams(live);
     if (t.stopId) next.set('stop', t.stopId);
-    else next.delete('stop');
     if (t.mode !== 'aerial') next.set('mode', t.mode);
     else next.delete('mode');
-    if (next.toString() !== params.toString()) setParams(next, { replace: true });
+    if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t.stopId, t.mode, ready]);
   // Escape: close help, else leave eye level (pointer lock is released by the browser first).

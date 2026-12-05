@@ -51,13 +51,14 @@ function useUrlState() {
   useEffect(() => {
     const cur = useViewer.getState(); // live state: the URL→state effect may have just updated it
     if (cur.playing) return;
-    const next = new URLSearchParams(params);
+    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const next = new URLSearchParams(live);
     next.set('scenario', SCEN_R[cur.scenario]);
     next.set('m', String(cur.month));
     next.set('weather', cur.weather);
     if (cur.layers.coordination) next.set('coord', '1');
     else next.delete('coord');
-    if (next.toString() !== params.toString()) setParams(next, { replace: true });
+    if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [st.scenario, st.month, st.weather, st.layers.coordination, st.playing]);
 }
