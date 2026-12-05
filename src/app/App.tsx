@@ -12,6 +12,7 @@ const TITLES: Record<string, string> = {
   '/why-je-dunn': 'Why JE Dunn — Behrend Stadium',
   '/proposal': 'Final proposal — Behrend Stadium',
   '/sources': 'Sources & assumptions — Behrend Stadium',
+  '/privacy': 'Privacy Policy — Behrend Stadium',
 };
 
 export function App() {

@@ -59,6 +59,10 @@ The final proposal (2027–2030 edition) replaced the earlier proposal documents
 - PASS — Football layout 120 × 53⅓ yd fits the surface with goalpost bases behind the end lines; soccer touchlines sit outside the football sidelines and soccer goal lines inside the end zones (unit).
 - PASS (visual review) — Yard lines every 5 yd, 1-yd ticks at the hashes and sidelines, numbers with tops toward the sidelines and arrows toward the nearer goal line, navy end zones reading BEHREND from the field, original midfield mark, yellow goalposts and end-zone pylons, yellow soccer lines, stowed soccer goals (screenshots `field-*.jpg`). The Nittany Lion logo requested for midfield was not used: it is a Penn State trademark, and the handoff rules exclude university logos.
 
+## Privacy policy (Dec 5, 2026)
+- New `#/privacy` page, linked from the footer on every page, effective December 5, 2026. Statements were checked against the code: no cookies, local/session storage, IndexedDB, beacons, fetch/XHR/WebSocket calls, device permissions or third-party scripts, styles or fonts; every new-tab link uses `rel="noopener noreferrer"`. GitHub Pages' IP logging is described using GitHub's own documentation.
+- PASS — `src/tests/privacy.test.ts` scans the source for those APIs (verified to fail when a `localStorage` call is added). `e2e/privacy.spec.ts` loads eight routes plus the accept dialog and confirms zero off-origin requests, no cookies and empty storage. The page passes the axe scan and the overflow checks at 390–1440 px.
+
 ## Deployment
 - Repository: https://github.com/dorianbailey/410stadium (public). Pages source: GitHub Actions.
 - Live URL: **https://410stadium.com/** (custom domain, registered at Namecheap). Earlier runs were verified at https://dorianbailey.github.io/410stadium/, which now redirects to the custom domain.

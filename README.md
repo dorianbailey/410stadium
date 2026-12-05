@@ -10,6 +10,7 @@ An interactive classroom sales proposal: **JE Dunn Construction** presenting a 3
 - **Playing surface:** set up primarily for football — white yard lines, hash marks and numbers, navy end zones lettered BEHREND, an original BEHREND midfield mark and yellow goalposts on both end lines — with soccer lines in yellow and portable soccer goals stowed behind the end lines. All lettering is original; no university logos or mascots are used.
 - **Virtual tour** (`#/tour`): the same model in its completed state. Aerial orbit, a smooth descent to 15 stops, guided walking along collision-checked routes (the camera faces where it is going, slows for corners, doorways, stairs and ramps, and rides the elevator behind a fade), free walk mode (WASD/arrows, drag to look, optional mouse look, click-to-move, on-screen touch pad) and a floor-plan mini-map.
 - **Why JE Dunn**, **Financials**, **Final proposal**, **Sources & assumptions** pages, with in-line citations to JE Dunn, NWS, OSHA, ACI and Penn State pages.
+- **Privacy Policy** (`#/privacy`, linked in every page footer): the site collects no personal data, uses no cookies, browser storage, analytics or third-party resources, and sells or shares nothing; GitHub Pages' own security logging is disclosed. `src/tests/privacy.test.ts` and `e2e/privacy.spec.ts` fail if the code stops matching the policy.
 
 ## Quick start
 

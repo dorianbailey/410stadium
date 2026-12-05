@@ -11,6 +11,7 @@ const Financials = lazy(() => import('../pages/Financials'));
 const WhyJEDunn = lazy(() => import('../pages/WhyJEDunn'));
 const Proposal = lazy(() => import('../pages/Proposal'));
 const Sources = lazy(() => import('../pages/Sources'));
+const Privacy = lazy(() => import('../pages/Privacy'));
 const NotFound = lazy(() => import('../pages/NotFound'));
 
 const wrap = (n: ReactNode) => <Suspense fallback={<LoadingState label="Loading page…" />}>{n}</Suspense>;
@@ -29,6 +30,7 @@ export const router = createHashRouter([
       { path: 'why-je-dunn', element: wrap(<WhyJEDunn />) },
       { path: 'proposal', element: wrap(<Proposal />) },
       { path: 'sources', element: wrap(<Sources />) },
+      { path: 'privacy', element: wrap(<Privacy />) },
       { path: '*', element: wrap(<NotFound />) },
     ],
   },

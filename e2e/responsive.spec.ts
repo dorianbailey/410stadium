@@ -11,7 +11,7 @@ const SIZES = [
 for (const s of SIZES) {
   test(`no horizontal overflow at ${s.w}×${s.h}`, async ({ page }) => {
     await page.setViewportSize({ width: s.w, height: s.h });
-    for (const r of ['', '#/construction', '#/financials', '#/financials?cat=seating', '#/why-je-dunn', '#/proposal', '#/sources', '#/tour', '#/tour?stop=press']) {
+    for (const r of ['', '#/construction', '#/financials', '#/financials?cat=seating', '#/why-je-dunn', '#/proposal', '#/sources', '#/privacy', '#/tour', '#/tour?stop=press']) {
       await page.goto('./' + r);
       if (['', '#/construction', '#/tour'].includes(r)) await waitViewer(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

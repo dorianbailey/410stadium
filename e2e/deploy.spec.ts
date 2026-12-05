@@ -3,7 +3,7 @@ import { collectErrors, waitViewer } from './helpers';
 
 test('all routes load from the site root with no 404s; deep links survive reload', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const r of ['#/', '#/construction', '#/tour?stop=press', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources', '#/does-not-exist']) {
+  for (const r of ['#/', '#/construction', '#/tour?stop=press', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources', '#/privacy', '#/does-not-exist']) {
     await page.goto('./' + r);
     await expect(page.locator('main')).toBeVisible();
   }

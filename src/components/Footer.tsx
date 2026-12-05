@@ -31,6 +31,10 @@ export function Footer() {
           </button>
         </div>
       </div>
+      <div className="footer-legal">
+        <Link to="/privacy">Privacy Policy</Link>
+        <span>No cookies, no tracking. No personal data is collected, shared or sold.</span>
+      </div>
     </footer>
   );
 }

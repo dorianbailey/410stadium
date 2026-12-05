@@ -2481,3 +2481,46 @@ figure.snow-chart {
     font-size: 1rem;
   }
 }
+
+/* ---------- Privacy Policy & footer legal line ---------- */
+.footer-legal {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.85rem;
+}
+.footer-legal a {
+  font-weight: 600;
+}
+.policy h2 {
+  font-size: 1.15rem;
+  margin: var(--space-4) 0 var(--space-1);
+}
+.policy p,
+.policy li {
+  line-height: 1.65;
+}
+.policy ol {
+  padding-left: 1.6em;
+}
+.policy li + li {
+  margin-top: 4px;
+}
+.policy-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: -4px;
+}
+.policy-summary {
+  margin-top: var(--space-3);
+}
+.policy-summary h2 {
+  margin-top: 0;
+}
+.policy code {
+  overflow-wrap: anywhere;
+}

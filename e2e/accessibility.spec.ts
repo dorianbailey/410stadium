@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { waitViewer } from './helpers';
 
-const ROUTES = ['', '#/construction', '#/tour', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources'];
+const ROUTES = ['', '#/construction', '#/tour', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources', '#/privacy'];
 
 for (const r of ROUTES) {
   test(`axe: no serious or critical violations on /${r}`, async ({ page }) => {
