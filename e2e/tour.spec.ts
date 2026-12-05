@@ -98,21 +98,33 @@ test.describe('smooth movement (motion enabled)', () => {
     await expect.poll(() => page.evaluate(() => (window as unknown as W).__tour.getState().traveling), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole('button', { name: 'Skip to stop ›' })).toBeVisible();
     await expect(page.locator('.feature-hotspot')).toHaveCount(0);
+    // The camera first turns to face the route, then walks. Software-rendered CI can run at about
+    // 1 frame per second, so wait for movement to begin before sampling.
+    const start = await page.evaluate(() => ({ ...(window as unknown as W).__livePose }));
+    await expect
+      .poll(async () => {
+        const p = await page.evaluate(() => ({ ...(window as unknown as W).__livePose }));
+        return Math.hypot(p.x - start.x, p.z - start.z);
+      }, { timeout: 90_000 })
+      .toBeGreaterThan(0.3);
     const samples: { x: number; z: number; yaw: number }[] = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 40 && (await page.evaluate(() => (window as unknown as W).__tour.getState().traveling)); i++) {
       samples.push(await page.evaluate(() => ({ ...(window as unknown as W).__livePose })));
-      await page.waitForTimeout(400);
+      if (samples.length >= 10) break;
+      await page.waitForTimeout(700);
     }
     let checked = 0;
+    let anchor = samples[0];
     for (let i = 1; i < samples.length; i++) {
-      const dx = samples[i].x - samples[i - 1].x;
-      const dz = samples[i].z - samples[i - 1].z;
+      const dx = samples[i].x - anchor.x;
+      const dz = samples[i].z - anchor.z;
       const d = Math.hypot(dx, dz);
-      if (d < 0.15) continue;
+      if (d < 0.25) continue; // compare samples far enough apart to give a direction of travel
       const fx = -Math.sin(samples[i].yaw);
       const fz = -Math.cos(samples[i].yaw);
       expect((fx * dx + fz * dz) / d, 'camera faces its direction of travel').toBeGreaterThan(Math.cos((60 * Math.PI) / 180));
       checked++;
+      anchor = samples[i];
     }
     expect(checked, 'the camera moved during sampling').toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Skip to stop ›' }).click();
