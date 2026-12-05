@@ -191,7 +191,7 @@
         "turf"
       ],
       "budget": "athletics",
-      "behavior": "turf strips with markings, goals, benches, flags",
+      "behavior": "turf strips with football markings (BEHREND end zones, original midfield mark) and yellow soccer lines; football goalposts, pylons, stowed soccer goals, benches, flags",
       "stops": [
         "field"
       ]

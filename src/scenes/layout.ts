@@ -13,6 +13,19 @@ export const FIELD = {
   surf: [-38, -58.5, 38, 58.5] as Rect, // synthetic surface incl. runoff
 };
 
+/** Football is the primary layout: 120 × 53⅓ yd including two 10-yard end zones (college dimensions). */
+export const FOOTBALL = {
+  yd: 0.9144,
+  halfW: 24.384, // sideline at x = ±halfW (53⅓ yd wide)
+  goalZ: 45.72, // goal lines at z = ±50 yd
+  endZ: 54.864, // end lines at z = ±60 yd
+  hashX: 6.096, // hash marks 60 ft from each sideline
+  post: { width: 5.639, crossbar: 3.048, upright: 9.144, offset: 1.83 }, // 18 ft 6 in apart, 10 ft crossbar, gooseneck behind the end line
+};
+
+/** Portable soccer goals are stowed behind the end lines when the field is set for football. */
+export const SOCCER_GOALS_STOWED: [number, number][] = [[-14, -1], [14, -1], [-14, 1], [14, 1]].map(([x, s]) => [x, s * 56.6]) as [number, number][];
+
 export const STAND = {
   walkwayY: 1.2,
   frontWallX: 39.4,
@@ -255,8 +268,9 @@ export const groundObstacles: Rect[] = [
   [-76.0, 44.0, -73.0, 47.0], [-49.0, 44.0, -46.0, 47.0],
   // gate pillars along z = 34
   ...[-77.5, -71.5, -65.5, -59.5, -53.5, -47.5].map((x) => [x - 0.4, 33.6, x + 0.4, 34.4] as Rect),
-  // goals (frames only, behind goal line)
-  [-3.8, -54.6, 3.8, -52.5], [-3.8, 52.5, 3.8, 54.6],
+  // football goalpost bases (behind the end lines) and stowed soccer goals
+  [-0.45, -57.15, 0.45, -56.25], [-0.45, 56.25, 0.45, 57.15],
+  [-17.9, -58.2, -10.1, -56.5], [10.1, -58.2, 17.9, -56.5], [-17.9, 56.5, -10.1, 58.2], [10.1, 56.5, 17.9, 58.2],
   // team benches (west sideline)
   [-37.6, -18.0, -36.4, -8.0], [-37.6, 8.0, -36.4, 18.0],
 ];

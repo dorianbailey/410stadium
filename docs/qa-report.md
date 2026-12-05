@@ -55,6 +55,10 @@ The final proposal (2027–2030 edition) replaced the earlier proposal documents
 - **FABs and close:** titles, features, advantages and benefits match the proposal word for word; the closing paragraph is the proposal's own. Budget footnote matches the proposal's validation note.
 - **Unchanged and re-verified:** $43.5M total, $3.5M contingency, $1.5M below the $45M cap, 3,000–5,000 required seats, conceptual 4,000-seat model.
 
+## Field update (football primary)
+- PASS — Football layout 120 × 53⅓ yd fits the surface with goalpost bases behind the end lines; soccer touchlines sit outside the football sidelines and soccer goal lines inside the end zones (unit).
+- PASS (visual review) — Yard lines every 5 yd, 1-yd ticks at the hashes and sidelines, numbers with tops toward the sidelines and arrows toward the nearer goal line, navy end zones reading BEHREND from the field, original midfield mark, yellow goalposts and end-zone pylons, yellow soccer lines, stowed soccer goals (screenshots `field-*.jpg`). The Nittany Lion logo requested for midfield was not used: it is a Penn State trademark, and the handoff rules exclude university logos.
+
 ## Deployment
 - Repository: https://github.com/dorianbailey/410stadium (public). Pages source: GitHub Actions.
 - Live URL: **https://dorianbailey.github.io/410stadium/** — opened and verified after deployment.
@@ -64,4 +68,4 @@ The final proposal (2027–2030 edition) replaced the earlier proposal documents
 - Run #3 (`359c940`): all three jobs green — build (data validation, scene check, typecheck, lint, 41 unit tests, build), browser tests (23/23 passed on the CI runner; accessibility-scan and overflow tests run locally only) and deploy. The live bundle (`index-DXUdoGdU.js`) is byte-for-byte the same build as the local one tested here (39/39 locally).
 
 ## Evidence
-Screenshots in `docs/screenshots/` (desktop and mobile home, existing site, heavy winter, underground utilities, grandstands, coordination view, Fall 2030 opening, the year-by-year schedule, the winter matrix, the proposal terms, guided-tour movement frames, and eye-level renders of the home/visitor locker rooms, west grandstand, press box, concessions and field).
+Screenshots in `docs/screenshots/` (desktop and mobile home, existing site, heavy winter, underground utilities, grandstands, coordination view, Fall 2030 opening, the year-by-year schedule, the winter matrix, the proposal terms, guided-tour movement frames, the football/soccer field, and eye-level renders of the home/visitor locker rooms, west grandstand, press box, concessions and field).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { countPositions, generatePositions } from '../scenes/seating';
-import { TOTAL_POSITIONS, SEATING, rooms, walls, FIELD, WSB, TW, ESB, PRESS, groundObstacles, insideRect, LIGHT_TOWERS } from '../scenes/layout';
+import { TOTAL_POSITIONS, SEATING, rooms, walls, FIELD, FOOTBALL, WSB, TW, ESB, PRESS, groundObstacles, insideRect, LIGHT_TOWERS } from '../scenes/layout';
 import project from '../data/project.json';
 
 describe('seating model', () => {
@@ -36,6 +36,12 @@ describe('site layout', () => {
     expect(FIELD.surf[2]).toBeLessThan(39.4);
     expect(FIELD.pitchW / 2).toBeLessThan(FIELD.surf[2]);
     expect(FIELD.pitchL / 2).toBeLessThan(FIELD.surf[3]);
+    // Football (primary): 120 × 53⅓ yd with room behind the end lines for the goalpost bases
+    expect(FOOTBALL.endZ).toBeCloseTo(60 * FOOTBALL.yd, 3);
+    expect(FOOTBALL.halfW * 2).toBeCloseTo((160 / 3) * FOOTBALL.yd, 2);
+    expect(FOOTBALL.halfW).toBeLessThan(FIELD.pitchW / 2); // soccer touchlines sit outside the football sidelines
+    expect(FOOTBALL.endZ + FOOTBALL.post.offset + 0.5).toBeLessThan(FIELD.surf[3]);
+    expect(FIELD.pitchL / 2).toBeGreaterThan(FOOTBALL.goalZ); // soccer goal lines fall inside the end zones
   });
   it('buildings do not overlap each other or the field', () => {
     const boxes = [WSB, TW, ESB];

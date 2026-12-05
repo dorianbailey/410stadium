@@ -26,7 +26,7 @@
 - Recommended next step: georeference against the team blueprint and licensed imagery (e.g. USGS 3DEP for elevation), then set the model rotation and anchor in `site.json`.
 
 ## Architecture (initial visual assumptions, not design)
-- Field surface 76 × 117 m including runoff; conceptual 105 × 68 m pitch with soccer and lacrosse-compatible markings.
+- Field surface 76 × 117 m including runoff. Football is the primary layout: 120 × 53⅓ yd (109.7 × 48.8 m) with 10-yard end zones, college hash marks (60 ft from each sideline) and goalposts (18 ft 6 in wide, 10 ft crossbar) on gooseneck bases behind the end lines. Soccer lines (105 × 68 m pitch) are painted in yellow; portable soccer goals are stowed behind the end lines. End-zone and midfield lettering ("BEHREND", "BEHREND STADIUM") is original text, not a university logo or mascot.
 - Two grandstands, 5 blocks × 20 rows × 20 positions each = 4,000 positions. Center-block row 1 in each stand holds 10 wheelchair positions on the front platform plus 10 companion seats directly behind (inside the total). Seat pitch 0.5 m, tread 0.8 m, rise 0.36 m.
 - Covered concourse beneath each raked stand; west support building (restrooms, concessions, operations, elevator core, storage); team wing to the north (home and visitor locker rooms, athletic training, coaches room, team corridor and tunnel); press box above the west stand reached by the conceptual stair/elevator core.
 - Not reviewed for code compliance (egress, ADA, structure, MEP, stormwater, loading, wind, snow).

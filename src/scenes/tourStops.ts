@@ -125,10 +125,11 @@ const authored: Authored[] = [
   {
     id: 'field', position: [-22, 0, 34], lookAt: [8, 1.5, -10], eyeHeight: 1.65, floor: 'ground', accessMode: 'step-free',
     neighborIds: ['tunnel', 'arrival', 'east-stands'], budgetIds: ['athletics', 'technology'], buildGroup: 'field.turf', sceneNodeIds: ['field.base', 'field.turf', 'technology.lighting'], sourceIds: ['georgia-state', 'campus-overview'],
-    benefit: 'A conceptual 105 × 68 m synthetic field with runoff, soccer and lacrosse-compatible markings, goals, covered team benches and four light towers. It supports multiple existing Division III and recreational uses; no new varsity sport is assumed.',
-    jeDunn: 'Proposed: the drainage base goes in only after heavy lifting access is finished, and turf is scheduled for a warm-weather window. Dimensions must be verified against governing sport rules before compliance is claimed.',
+    benefit: 'A synthetic field set up primarily for football: a 120-yard field with BEHREND end zones, yard numbers, hash marks and yellow goalposts, plus soccer lines in yellow on the same surface, covered team benches and four light towers. Portable soccer goals stow behind the end lines. Program use and scheduling remain the university\'s decision.',
+    jeDunn: 'Proposed: the drainage base goes in only after heavy lifting access is finished, the turf and its football and soccer markings are installed in a warm-weather window, and goalpost footings are coordinated with the field drainage in the model. Dimensions must be verified against governing sport rules.',
     features: [
-      { id: 'markings', label: 'Multi-sport markings', text: 'Soccer lines in white and lacrosse lines in a second color (illustrative).', at: [0, 0.1, 0] },
+      { id: 'markings', label: 'Football and soccer lines', text: 'Football lines in white with navy BEHREND end zones and an original midfield mark; soccer lines in yellow (illustrative dimensions).', at: [0, 0.1, 0] },
+      { id: 'goalposts', label: 'Football goalposts', text: 'Yellow goalposts on both end lines (college width and crossbar height); soccer goals are portable and stowed behind the end lines.', at: [0, 8, -54.9] },
       { id: 'benches', label: 'Team benches', text: 'Covered benches on the west sideline near the team tunnel.', at: [-37, 1, -13] },
       { id: 'lights', label: 'Field lighting', text: 'Four corner towers; lighting levels to be engineered.', at: [-46, 18, 66] },
     ],

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Collector } from './builder';
-import { EXPANSION_RESERVE, FIELD, LIGHT_TOWERS, PLAZA, SCOREBOARD, type Rect } from '../layout';
+import { EXPANSION_RESERVE, FIELD, FOOTBALL, LIGHT_TOWERS, PLAZA, SCOREBOARD, SOCCER_GOALS_STOWED, type Rect } from '../layout';
 import { bannerTexture, fieldTexture, scoreboardTexture, signTexture } from './textures';
 import { texturedMaterial } from './materials';
 
@@ -58,17 +58,35 @@ export function buildField(c: Collector) {
   turf.receiveShadow = true;
   turf.name = 'field.turf:surface';
   c.handle('field.turf').root.add(turf);
-  // Goals (frames) at both ends
-  for (const s of [-1, 1]) {
-    const z = s * FIELD.pitchL / 2;
-    const zb = z + s * 2.0;
-    for (const x of [-3.66, 3.66]) {
-      c.span('field.turf', 'goal', x - 0.06, 0.07, z - 0.06, x + 0.06, 2.44, z + 0.06, 0.95);
-      c.span('field.turf', 'goal', x - 0.03, 0.07, Math.min(z, zb), x + 0.03, 0.12, Math.max(z, zb), 0.95);
-      c.beam('field.turf', 'goal', new THREE.Vector3(x, 2.44, z), new THREE.Vector3(x, 0.1, zb), 0.04, 0.95);
+  // Football goalposts on both end lines: offset base post, gooseneck, crossbar and uprights.
+  const P = FOOTBALL.post;
+  for (const sgn of [-1, 1]) {
+    const zEnd = sgn * FOOTBALL.endZ;
+    const zBase = sgn * (FOOTBALL.endZ + P.offset);
+    c.cyl('field.turf', 'goalpost', 0.14, 0.14, P.crossbar - 0.35, 0, 0.07, zBase, 0.95, 12);
+    c.cyl('field.turf', 'navyPanel', 0.3, 0.3, 1.8, 0, 0.07, zBase, 0.95, 12); // padding
+    c.beam('field.turf', 'goalpost', new THREE.Vector3(0, P.crossbar - 0.3, zBase), new THREE.Vector3(0, P.crossbar, zEnd), 0.13, 0.95);
+    c.beam('field.turf', 'goalpost', new THREE.Vector3(-P.width / 2, P.crossbar, zEnd), new THREE.Vector3(P.width / 2, P.crossbar, zEnd), 0.11, 0.95);
+    for (const x of [-P.width / 2, P.width / 2]) {
+      c.cyl('field.turf', 'goalpost', 0.06, 0.06, P.upright, x, P.crossbar, zEnd, 0.95, 10);
+      c.span('field.turf', 'amber', x - 0.05, P.crossbar + P.upright, zEnd - 0.02, x + 0.05, P.crossbar + P.upright + 1.1, zEnd + 0.02, 0.95); // wind ribbon
     }
-    c.span('field.turf', 'goal', -3.72, 2.38, z - 0.06, 3.72, 2.5, z + 0.06, 0.95);
-    c.span('field.turf', 'goal', -3.66, 0.07, zb - 0.03, 3.66, 0.12, zb + 0.03, 0.95);
+  }
+  // End-zone pylons at the four corners of each end zone
+  for (const zs of [FOOTBALL.goalZ, FOOTBALL.endZ])
+    for (const sz of [-1, 1])
+      for (const sx of [-1, 1]) c.span('field.turf', 'pylon', sx * FOOTBALL.halfW - 0.05, 0.07, sz * zs - 0.05, sx * FOOTBALL.halfW + 0.05, 0.52, sz * zs + 0.05, 0.99);
+  // Portable soccer goals, stowed behind the end lines (frames; nets are added with commissioning)
+  for (const [cx, zf] of SOCCER_GOALS_STOWED) {
+    const sgn = Math.sign(zf);
+    const zb = zf + sgn * 1.5;
+    for (const x of [cx - 3.66, cx + 3.66]) {
+      c.span('field.turf', 'goal', x - 0.06, 0.07, zf - 0.06, x + 0.06, 2.44, zf + 0.06, 0.95);
+      c.span('field.turf', 'goal', x - 0.03, 0.07, Math.min(zf, zb), x + 0.03, 0.12, Math.max(zf, zb), 0.95);
+      c.beam('field.turf', 'goal', new THREE.Vector3(x, 2.44, zf), new THREE.Vector3(x, 0.1, zb), 0.04, 0.95);
+    }
+    c.span('field.turf', 'goal', cx - 3.72, 2.38, zf - 0.06, cx + 3.72, 2.5, zf + 0.06, 0.95);
+    c.span('field.turf', 'goal', cx - 3.66, 0.07, zb - 0.03, cx + 3.66, 0.12, zb + 0.03, 0.95);
   }
   // Covered team benches on the west sideline
   for (const [z0, z1] of [[-18, -8], [8, 18]]) {
@@ -165,12 +183,11 @@ export function buildCommissioning(c: Collector) {
     c.cyl('commissioning', 'galv', 0.06, 0.05, 9, x, 0, z, 0.5, 8);
     c.span('commissioning', x === -74 ? 'navyPanel' : 'lightPanel', x + 0.06, 7.6, z - 0.02, x + 1.8, 8.8, z + 0.02, 0.5);
   }
-  // Goal nets
-  for (const s of [-1, 1]) {
-    const z = s * FIELD.pitchL / 2;
-    const zb = z + s * 2.0;
-    c.span('commissioning', 'net', -3.66, 0.1, zb - 0.01, 3.66, 2.44, zb + 0.01, 0.8);
-    c.span('commissioning', 'net', -3.66, 2.43, Math.min(z, zb), 3.66, 2.45, Math.max(z, zb), 0.8);
+  // Nets for the stowed soccer goals
+  for (const [cx, zf] of SOCCER_GOALS_STOWED) {
+    const zb = zf + Math.sign(zf) * 1.5;
+    c.span('commissioning', 'net', cx - 3.66, 0.1, zb - 0.01, cx + 3.66, 2.44, zb + 0.01, 0.8);
+    c.span('commissioning', 'net', cx - 3.66, 2.43, Math.min(zf, zb), cx + 3.66, 2.45, Math.max(zf, zb), 0.8);
   }
 }
 

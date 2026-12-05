@@ -1,7 +1,7 @@
 // Original canvas-generated textures (no external images, fonts or logos).
 
 import * as THREE from 'three';
-import { FIELD } from '../layout';
+import { FIELD, FOOTBALL } from '../layout';
 
 const FONT = 'Inter, "Segoe UI", Helvetica, Arial, sans-serif';
 
@@ -65,50 +65,62 @@ export function signTexture(text: string, o: SignOpts = {}): THREE.CanvasTexture
   return toTex(c);
 }
 
-/** Field: turf stripes + soccer (white) and lacrosse-compatible (light blue) markings. */
+/**
+ * Field: football is the primary layout (white yard lines, hash marks, numbers, navy end zones
+ * lettered BEHREND, an original midfield mark) with soccer lines in yellow. Original lettering
+ * in a system font — no university logos or mascots.
+ */
 export function fieldTexture(): THREE.CanvasTexture {
   const [x0, z0, x1, z1] = FIELD.surf;
   const W = x1 - x0; // 76 m
   const L = z1 - z0; // 117 m
-  const ppm = 16;
+  const ppm = 20;
   const [c, g] = canvas(Math.round(W * ppm), Math.round(L * ppm));
   const X = (x: number) => (x - x0) * ppm;
   const Z = (z: number) => (z - z0) * ppm;
+  const F = FOOTBALL;
+  const yd = F.yd;
   g.fillStyle = '#2f6f3a';
   g.fillRect(0, 0, c.width, c.height);
-  const stripes = 14;
-  const sl = FIELD.pitchL / stripes;
-  for (let i = 0; i < stripes; i++) {
+  // Mowing-style stripes every 5 yards between the goal lines
+  for (let i = 0; i < 20; i++) {
     g.fillStyle = i % 2 ? '#3d8b3f' : '#45964a';
-    g.fillRect(X(-FIELD.pitchW / 2), Z(-FIELD.pitchL / 2 + i * sl), FIELD.pitchW * ppm, sl * ppm + 1);
+    g.fillRect(0, Z(-F.goalZ + i * 5 * yd), c.width, 5 * yd * ppm + 1);
   }
-  const line = (w: number, color: string) => {
+  // End zones
+  const NAVY = '#14315e';
+  for (const s of [-1, 1]) {
+    const za = Math.min(s * F.goalZ, s * F.endZ);
+    g.fillStyle = NAVY;
+    g.fillRect(X(-F.halfW), Z(za), F.halfW * 2 * ppm, (F.endZ - F.goalZ) * ppm);
+    // BEHREND, readable from the field looking into each end zone
+    g.save();
+    g.translate(X(0), Z(s * (F.goalZ + F.endZ) / 2));
+    g.rotate(s < 0 ? 0 : Math.PI);
+    g.fillStyle = '#ffffff';
+    g.font = `900 ${5.2 * ppm}px ${FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('BEHREND', 0, 0.2 * ppm, 38 * ppm);
+    g.restore();
+  }
+  const stroke = (w: number, color: string) => {
     g.strokeStyle = color;
+    g.fillStyle = color;
     g.lineWidth = w * ppm;
   };
+  const seg = (ax: number, az: number, bx: number, bz: number) => {
+    g.beginPath();
+    g.moveTo(X(ax), Z(az));
+    g.lineTo(X(bx), Z(bz));
+    g.stroke();
+  };
+  // ---- Soccer (yellow), drawn first so football lines sit on top where they coincide
+  const Y = '#f4cf3a';
+  stroke(0.1, Y);
   const hw = FIELD.pitchW / 2;
   const hl = FIELD.pitchL / 2;
-  // Lacrosse-compatible lines (illustrative): 110 × 60 yd ≈ 100.6 × 54.9 m
-  line(0.1, '#a8d4ff');
-  const lw = 54.9 / 2;
-  const ll = 100.6 / 2;
-  g.strokeRect(X(-lw), Z(-ll), lw * 2 * ppm, ll * 2 * ppm);
-  for (const s of [-1, 1]) {
-    g.beginPath();
-    g.moveTo(X(-lw), Z(s * 18.3));
-    g.lineTo(X(lw), Z(s * 18.3));
-    g.stroke();
-    g.beginPath();
-    g.arc(X(0), Z(s * (ll - 13.7)), 2.74 * ppm, 0, Math.PI * 2);
-    g.stroke();
-  }
-  // Soccer lines
-  line(0.12, '#ffffff');
   g.strokeRect(X(-hw), Z(-hl), FIELD.pitchW * ppm, FIELD.pitchL * ppm);
-  g.beginPath();
-  g.moveTo(X(-hw), Z(0));
-  g.lineTo(X(hw), Z(0));
-  g.stroke();
   g.beginPath();
   g.arc(X(0), Z(0), 9.15 * ppm, 0, Math.PI * 2);
   g.stroke();
@@ -117,26 +129,81 @@ export function fieldTexture(): THREE.CanvasTexture {
     g.strokeRect(X(-20.16), Math.min(Z(gz), Z(gz - s * 16.5)), 40.32 * ppm, 16.5 * ppm);
     g.strokeRect(X(-9.16), Math.min(Z(gz), Z(gz - s * 5.5)), 18.32 * ppm, 5.5 * ppm);
     g.beginPath();
-    g.arc(X(0), Z(gz - s * 11), 0.25 * ppm, 0, Math.PI * 2);
-    g.fillStyle = '#fff';
+    g.arc(X(0), Z(gz - s * 11), 0.22 * ppm, 0, Math.PI * 2);
     g.fill();
     g.beginPath();
     const a0 = s < 0 ? Math.PI * 0.2 : Math.PI * 1.2;
     g.arc(X(0), Z(gz - s * 11), 9.15 * ppm, a0, a0 + Math.PI * 0.6);
     g.stroke();
   }
-  g.beginPath();
-  g.arc(X(0), Z(0), 0.25 * ppm, 0, Math.PI * 2);
-  g.fill();
-  // Subtle wordmark in the runoff (original text, no logo)
-  g.save();
-  g.translate(X(hw + 2), Z(0));
-  g.rotate(Math.PI / 2);
-  g.fillStyle = 'rgba(255,255,255,0.75)';
-  g.font = `800 ${2.2 * ppm}px ${FONT}`;
+  // ---- Football (white)
+  stroke(0.15, '#ffffff');
+  g.strokeRect(X(-F.halfW), Z(-F.endZ), F.halfW * 2 * ppm, F.endZ * 2 * ppm); // sidelines and end lines
+  for (let k = -50; k <= 50; k += 5) {
+    stroke(Math.abs(k) === 50 ? 0.2 : 0.1, '#ffffff'); // goal lines are wider
+    seg(-F.halfW, k * yd, F.halfW, k * yd);
+  }
+  // One-yard ticks: at both hash marks and inside each sideline
+  stroke(0.1, '#ffffff');
+  for (let k = -49; k <= 49; k++) {
+    if (k % 5 === 0) continue;
+    const z = k * yd;
+    for (const sx of [-1, 1]) {
+      seg(sx * (F.hashX - 0.6), z, sx * F.hashX, z);
+      seg(sx * (F.halfW - 0.1), z, sx * (F.halfW - 0.7), z);
+    }
+  }
+  // Try marks
+  for (const s of [-1, 1]) seg(-0.3, s * (F.goalZ - 3 * yd), 0.3, s * (F.goalZ - 3 * yd));
+  // Yard numbers: tops toward the nearest sideline; arrows point to the nearer goal line
+  g.font = `700 ${1.83 * ppm}px ${FONT}`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('BEHREND', 0, 0);
+  const numX = F.halfW - 8.23 - 0.92; // number centers (tops 9 yd from the sideline)
+  for (let k = -40; k <= 40; k += 10) {
+    const label = String(50 - Math.abs(k));
+    const z = k * yd;
+    for (const sx of [-1, 1]) {
+      g.save();
+      g.translate(X(sx * numX), Z(z));
+      g.rotate(sx > 0 ? Math.PI / 2 : -Math.PI / 2);
+      g.fillStyle = '#ffffff';
+      g.fillText(label[0], -0.75 * ppm, 0);
+      g.fillText(label[1] ?? '', 0.75 * ppm, 0);
+      g.restore();
+      if (k !== 0) {
+        // small arrow beside the number, pointing toward the nearer goal line
+        const dir = Math.sign(k);
+        const az = z + dir * 1.75;
+        g.beginPath();
+        g.moveTo(X(sx * (numX + 0.0)), Z(az + dir * 0.45));
+        g.lineTo(X(sx * (numX - 0.3)), Z(az));
+        g.lineTo(X(sx * (numX + 0.3)), Z(az));
+        g.closePath();
+        g.fill();
+      }
+    }
+  }
+  // ---- Original midfield mark (lettering only; no logos or mascots)
+  g.save();
+  g.translate(X(0), Z(0));
+  g.beginPath();
+  g.arc(0, 0, 5.4 * ppm, 0, Math.PI * 2);
+  g.fillStyle = NAVY;
+  g.fill();
+  g.lineWidth = 0.35 * ppm;
+  g.strokeStyle = '#ffffff';
+  g.stroke();
+  g.beginPath();
+  g.arc(0, 0, 4.7 * ppm, 0, Math.PI * 2);
+  g.lineWidth = 0.08 * ppm;
+  g.stroke();
+  g.rotate(Math.PI / 2); // reads upright from the west (home) grandstand and press box
+  g.fillStyle = '#ffffff';
+  g.font = `900 ${2.1 * ppm}px ${FONT}`;
+  g.fillText('BEHREND', 0, -0.35 * ppm, 8.6 * ppm);
+  g.font = `700 ${0.75 * ppm}px ${FONT}`;
+  g.fillText('STADIUM', 0, 1.55 * ppm, 6 * ppm);
   g.restore();
   return toTex(c);
 }

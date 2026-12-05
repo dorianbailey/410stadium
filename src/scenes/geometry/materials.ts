@@ -71,6 +71,8 @@ export const MATS: Record<string, MatSpec> = {
   trackRed: { color: '#a9503e', roughness: 0.9, exterior: true },
   snowPile: { color: '#eef2f7', roughness: 0.9 },
   goal: { color: '#f4f4f2', roughness: 0.5, metalness: 0.2, exterior: true },
+  goalpost: { color: '#f2c318', roughness: 0.45, metalness: 0.25, exterior: true },
+  pylon: { color: '#f26b1d', roughness: 0.6 },
   net: { color: '#e8ecef', roughness: 1, transparent: true, opacity: 0.35, side: THREE.DoubleSide },
   galv: { color: '#9aa3ab', roughness: 0.45, metalness: 0.7, exterior: true, shadow: true },
   lamp: { color: '#f3f1e4', emissive: '#fff6d8', emissiveIntensity: 0.2, roughness: 0.3, dimExempt: true },

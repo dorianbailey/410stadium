@@ -81,7 +81,7 @@ export const budgetDrivers: Record<BudgetId, string> = {
   site: 'Clearing within the work limits, cut/fill to a level pad, erosion control, storm drainage and utility connections.',
   structure: 'Footings, foundation walls, slabs, structural steel and the precast riser structure that carries both grandstands and the press box.',
   seating: 'Seat modules for 4,000 illustrative positions, aisles, railings, cross-aisles and the public concourse beneath the stands.',
-  athletics: 'Multi-sport synthetic field with drainage base, team benches and goals, home and visitor locker rooms, team corridor and athletic training/equipment rooms.',
+  athletics: 'Synthetic field set up for football (goalposts, lettered end zones) with soccer lines and portable goals, drainage base, team benches, home and visitor locker rooms, team corridor and athletic training/equipment rooms.',
   mep: 'Electrical service and distribution, heating/ventilation, plumbing for restrooms, locker rooms and concessions, and the facility operations room.',
   technology: 'Field lighting, scoreboard, press-box power/data and broadcast positions, PA and stadium network provisions.',
   accessibility: 'Step-free routes and ramps, accessible platforms with wheelchair and companion positions, accessible restrooms, wayfinding and life-safety provisions.',
