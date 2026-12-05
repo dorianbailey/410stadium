@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Project site on GitHub Pages: https://<owner>.github.io/410stadium/
+// Relative base: the same build works at the custom domain root (https://410stadium.com/) and at
+// the GitHub Pages project path (https://<owner>.github.io/410stadium/), because routing uses hashes.
 export default defineConfig({
-  base: '/410stadium/',
+  base: './',
   plugins: [react()],
   build: {
     target: 'es2022',

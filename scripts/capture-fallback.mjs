@@ -1,10 +1,10 @@
 // Renders the site's own 3D model to static JPEGs for the no-WebGL fallback and social preview.
 // Usage: npm run build && npm run preview (in another terminal) && node scripts/capture-fallback.mjs
-// Optional: CHROME=/path/to/chrome BASE=http://localhost:4173/410stadium/
+// Optional: CHROME=/path/to/chrome BASE=http://localhost:4173/
 import { chromium } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const BASE = process.env.BASE ?? 'http://localhost:4173/410stadium/';
+const BASE = process.env.BASE ?? 'http://localhost:4173/';
 const OUT = new URL('../public/assets/fallback/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
 

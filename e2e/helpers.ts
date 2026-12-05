@@ -7,7 +7,7 @@ export function collectErrors(page: Page): string[] {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
   page.on('response', (r) => {
-    if (r.status() >= 400 && r.url().includes('/410stadium/')) errors.push(`HTTP ${r.status()} ${r.url()}`);
+    if (r.status() >= 400 && r.url().startsWith('http://localhost:4173/')) errors.push(`HTTP ${r.status()} ${r.url()}`);
   });
   return errors;
 }

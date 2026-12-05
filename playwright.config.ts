@@ -13,7 +13,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['json', { outputFile: 'test-results/e2e.json' }]],
   use: {
-    baseURL: 'http://localhost:4173/410stadium/',
+    baseURL: 'http://localhost:4173/',
     trace: 'off',
     launchOptions: {
       executablePath: localChrome,
@@ -27,7 +27,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run preview',
-    url: 'http://localhost:4173/410stadium/',
+    url: 'http://localhost:4173/',
     reuseExistingServer: true,
     timeout: 60_000,
   },

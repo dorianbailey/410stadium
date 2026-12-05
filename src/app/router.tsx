@@ -15,7 +15,7 @@ const NotFound = lazy(() => import('../pages/NotFound'));
 
 const wrap = (n: ReactNode) => <Suspense fallback={<LoadingState label="Loading page…" />}>{n}</Suspense>;
 
-// Hash routing keeps deep links and reloads working on GitHub Pages (/410stadium/#/tour).
+// Hash routing keeps deep links and reloads working on GitHub Pages (https://410stadium.com/#/tour).
 export const router = createHashRouter([
   {
     path: '/',
