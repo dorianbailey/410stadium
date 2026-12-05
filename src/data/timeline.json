@@ -1,0 +1,182 @@
+{
+  "concept": {
+    "id": "concept-four-year",
+    "start": "2027-01",
+    "end": "2030-12",
+    "label": "Illustrative four-year construction sequence",
+    "quarters": [
+      {
+        "id": "q01",
+        "start": "2027-01",
+        "end": "2027-03",
+        "label": "Existing site & winter planning",
+        "visual": "Existing fields visible; snow cover, survey markers only; no excavation",
+        "work": "Survey, logistics, prefabrication planning"
+      },
+      {
+        "id": "q02",
+        "start": "2027-04",
+        "end": "2027-06",
+        "label": "Mobilization & enabling works",
+        "visual": "Temporary fencing, access route, erosion controls, selective clearing",
+        "work": "Survey verification, erosion protection, grading start"
+      },
+      {
+        "id": "q03",
+        "start": "2027-07",
+        "end": "2027-09",
+        "label": "Earthwork & drainage",
+        "visual": "Graded pad, stockpiles, trenches and underground drainage",
+        "work": "Cut/fill, trench and utility coordination"
+      },
+      {
+        "id": "q04",
+        "start": "2027-10",
+        "end": "2027-12",
+        "label": "Early foundations & winterization",
+        "visual": "Footings in sections, protected work zones, covers",
+        "work": "Foundations where protected; pause exposed unsuitable work"
+      },
+      {
+        "id": "q05",
+        "start": "2028-01",
+        "end": "2028-03",
+        "label": "Winter foundations & fabrication",
+        "visual": "Snow-covered ground; sheltered concrete, staging and fabrication visuals",
+        "work": "Cold-weather concrete when authorized, offsite steel fabrication"
+      },
+      {
+        "id": "q06",
+        "start": "2028-04",
+        "end": "2028-06",
+        "label": "Foundation completion",
+        "visual": "Foundation walls, utility sleeves, slab sections",
+        "work": "Finish foundations and underground infrastructure"
+      },
+      {
+        "id": "q07",
+        "start": "2028-07",
+        "end": "2028-09",
+        "label": "Primary steel erection",
+        "visual": "Columns, beams, crane, partial grandstand frame",
+        "work": "Steel erection and structural coordination"
+      },
+      {
+        "id": "q08",
+        "start": "2028-10",
+        "end": "2028-12",
+        "label": "Grandstand framing",
+        "visual": "Deck sections and stair skeletons; weather-protected zones",
+        "work": "Framing, enclosure preparation, weather-sensitive lifts"
+      },
+      {
+        "id": "q09",
+        "start": "2029-01",
+        "end": "2029-03",
+        "label": "Winter structural coordination",
+        "visual": "Snow on incomplete stands, sheltered zones, fewer exterior operations",
+        "work": "Protected work and offsite assembly; delay exposed lifts as needed"
+      },
+      {
+        "id": "q10",
+        "start": "2029-04",
+        "end": "2029-06",
+        "label": "Grandstand & shell completion",
+        "visual": "Risers, concourse, press-box frame, building envelope",
+        "work": "Structural completion and roofing"
+      },
+      {
+        "id": "q11",
+        "start": "2029-07",
+        "end": "2029-09",
+        "label": "Envelope & rough-in",
+        "visual": "Cladding, windows, roofs, visible utility systems",
+        "work": "Dry-in and MEP installation"
+      },
+      {
+        "id": "q12",
+        "start": "2029-10",
+        "end": "2029-12",
+        "label": "Interior buildout",
+        "visual": "Enclosed locker rooms, concessions, press box, visible rough-ins",
+        "work": "Protected interior work continues during winter"
+      },
+      {
+        "id": "q13",
+        "start": "2030-01",
+        "end": "2030-03",
+        "label": "Winter interior finishes",
+        "visual": "Snow outside, warm-lit interiors, lockers, service counters",
+        "work": "Interior finishes, MEP equipment, coordination and tests"
+      },
+      {
+        "id": "q14",
+        "start": "2030-04",
+        "end": "2030-06",
+        "label": "Field & seating installation",
+        "visual": "Drainage/base, turf, seat modules, lighting and scoreboard",
+        "work": "Surface installation when suitable, seating and accessible routes"
+      },
+      {
+        "id": "q15",
+        "start": "2030-07",
+        "end": "2030-09",
+        "label": "Testing & commissioning",
+        "visual": "Complete field, installed seats, signage, testing and landscaping",
+        "work": "System testing, punch list, quality observations, staff training"
+      },
+      {
+        "id": "q16",
+        "start": "2030-10",
+        "end": "2030-12",
+        "label": "Handover & completed facility",
+        "visual": "Operational concept, landscaped surroundings, autumn-to-winter state",
+        "work": "Concept opening in fall; seasonal tuning and final demonstration"
+      }
+    ]
+  },
+  "baseline": {
+    "id": "proposal-baseline",
+    "start": "2029-09",
+    "end": "2030-11",
+    "label": "Written proposal: Fall 2029\u2013Fall 2030",
+    "notice": "Illustrative monthly sequencing within the original seasonal dates; exact start/end months are placeholders and feasibility is unverified. Parallel activities require independent dependency and resource checks.",
+    "phases": [
+      {
+        "start": "2029-09",
+        "end": "2029-10",
+        "label": "Mobilization, grading, early foundations"
+      },
+      {
+        "start": "2029-11",
+        "end": "2029-12",
+        "label": "Protected foundations, underground utility coordination, prefabrication"
+      },
+      {
+        "start": "2030-01",
+        "end": "2030-03",
+        "label": "Winter-protected work, offsite fabrication and structural staging"
+      },
+      {
+        "start": "2030-04",
+        "end": "2030-05",
+        "label": "Structure, grandstand, shell and roof"
+      },
+      {
+        "start": "2030-06",
+        "end": "2030-07",
+        "label": "Envelope, interior rough-in and fit-out"
+      },
+      {
+        "start": "2030-08",
+        "end": "2030-09",
+        "label": "Field, seating, technology, testing and punch list"
+      },
+      {
+        "start": "2030-10",
+        "end": "2030-11",
+        "label": "Conceptual handover and staff training"
+      }
+    ]
+  }
+}

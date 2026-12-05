@@ -1,0 +1,125 @@
+{
+  "notice": "All spaces are conceptually modeled, not actual existing rooms. Positions and route edges must be derived from the finished model and validated for collision and accessible navigation. nextSuggested is tour order, not a physical corridor edge.",
+  "stops": [
+    {
+      "id": "arrival",
+      "name": "Arrival plaza",
+      "zone": "Exterior",
+      "requiredDetails": "Main entrance, signs, pedestrian routes, landscaping, ticket/check-in area",
+      "budgetId": "site",
+      "nextSuggested": "concourses"
+    },
+    {
+      "id": "concourses",
+      "name": "Public concourse",
+      "zone": "Public",
+      "requiredDetails": "Covered circulation, wayfinding, access to stands, toilets and concessions",
+      "budgetId": "seating",
+      "nextSuggested": "concessions"
+    },
+    {
+      "id": "concessions",
+      "name": "Concession stand",
+      "zone": "Public",
+      "requiredDetails": "Service counter, menu boards, back counter, prep/storage, queue",
+      "budgetId": "finishes",
+      "nextSuggested": "restrooms"
+    },
+    {
+      "id": "restrooms",
+      "name": "Public restrooms",
+      "zone": "Public",
+      "requiredDetails": "Fixtures and accessible layout, signage, durable finishes",
+      "budgetId": "mep",
+      "nextSuggested": "accessible"
+    },
+    {
+      "id": "accessible",
+      "name": "Accessible spectator area",
+      "zone": "Spectator",
+      "requiredDetails": "Wheelchair/companion positions, step-free route, sightline toward playing field",
+      "budgetId": "accessibility",
+      "nextSuggested": "west-stands"
+    },
+    {
+      "id": "west-stands",
+      "name": "West grandstand",
+      "zone": "Spectator",
+      "requiredDetails": "Rows and aisles, railings, seat-level field sightline",
+      "budgetId": "seating",
+      "nextSuggested": "east-stands"
+    },
+    {
+      "id": "east-stands",
+      "name": "East grandstand",
+      "zone": "Spectator",
+      "requiredDetails": "Opposite stand view, scoreboard and spectator access",
+      "budgetId": "seating",
+      "nextSuggested": "press"
+    },
+    {
+      "id": "press",
+      "name": "Press box",
+      "zone": "Media",
+      "requiredDetails": "Glazed field view, work desks, broadcast positions, cable/data provision",
+      "budgetId": "technology",
+      "nextSuggested": "field"
+    },
+    {
+      "id": "field",
+      "name": "Playing surface",
+      "zone": "Athletic",
+      "requiredDetails": "Multi-sport markings, team benches, drainage concept, field lighting",
+      "budgetId": "athletics",
+      "nextSuggested": "tunnel"
+    },
+    {
+      "id": "tunnel",
+      "name": "Team entry/tunnel",
+      "zone": "Athletic",
+      "requiredDetails": "Connected secured athlete circulation from team facilities to field",
+      "budgetId": "athletics",
+      "nextSuggested": "home-locker"
+    },
+    {
+      "id": "home-locker",
+      "name": "Home locker room",
+      "zone": "Athletic",
+      "requiredDetails": "Lockers, benches, team whiteboard, equipment space",
+      "budgetId": "athletics",
+      "nextSuggested": "visitor-locker"
+    },
+    {
+      "id": "visitor-locker",
+      "name": "Visitor locker room",
+      "zone": "Athletic",
+      "requiredDetails": "Separate locker and bench arrangement, team access",
+      "budgetId": "athletics",
+      "nextSuggested": "training"
+    },
+    {
+      "id": "training",
+      "name": "Athletic training / equipment",
+      "zone": "Athletic",
+      "requiredDetails": "Treatment tables, storage shelves, equipment handling",
+      "budgetId": "athletics",
+      "nextSuggested": "operations"
+    },
+    {
+      "id": "operations",
+      "name": "Facility operations & mechanical",
+      "zone": "Operations",
+      "requiredDetails": "Simplified MEP equipment, safe explanatory cutaway, staff-only concept",
+      "budgetId": "mep",
+      "nextSuggested": "history"
+    },
+    {
+      "id": "history",
+      "name": "Behrend athletics recognition wall",
+      "zone": "Public",
+      "requiredDetails": "Original illustrative school-history display, avoid invented achievements",
+      "budgetId": "finishes",
+      "nextSuggested": "arrival"
+    }
+  ]
+}

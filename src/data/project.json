@@ -1,0 +1,99 @@
+{
+  "name": "410stadium",
+  "title": "Penn State Behrend Multi-Sport Stadium",
+  "seller": "JE Dunn Construction",
+  "buyer": "Penn State Behrend",
+  "status": "Independent academic sales proposal; conceptual visualization, not an official project or engineering estimate",
+  "budgetMaximumUSD": 45000000,
+  "budgetProposedUSD": 43500000,
+  "contingencyUSD": 3500000,
+  "budgetHeadroomUSD": 1500000,
+  "budget": [
+    {
+      "id": "site",
+      "label": "Site Preparation & Infrastructure",
+      "usd": 4000000
+    },
+    {
+      "id": "structure",
+      "label": "Stadium Structure & Foundation",
+      "usd": 10000000
+    },
+    {
+      "id": "seating",
+      "label": "Seating & Spectator Areas",
+      "usd": 5000000
+    },
+    {
+      "id": "athletics",
+      "label": "Athletic Facilities & Playing Surface",
+      "usd": 6000000
+    },
+    {
+      "id": "mep",
+      "label": "Mechanical, Electrical & Plumbing",
+      "usd": 6000000
+    },
+    {
+      "id": "technology",
+      "label": "Technology & Stadium Equipment",
+      "usd": 3000000
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility & Safety",
+      "usd": 2000000
+    },
+    {
+      "id": "finishes",
+      "label": "Finishes & Branding",
+      "usd": 2000000
+    },
+    {
+      "id": "management",
+      "label": "Project Management, Design & Engineering",
+      "usd": 2000000
+    },
+    {
+      "id": "reserve",
+      "label": "Contingency Reserve",
+      "usd": 3500000
+    }
+  ],
+  "seats": {
+    "min": 3000,
+    "max": 5000,
+    "modelAssumption": 4000,
+    "layoutAssumption": "2 stands \u00d7 5 blocks \u00d7 20 rows \u00d7 20 spectator positions = 4,000; adjust actual accessible seating and companion positions within total"
+  },
+  "permits": "Assumed acquired before physical work",
+  "contract": {
+    "price": "Fixed proposed price in classroom contract",
+    "payment": "Full payment due upon signing classroom agreement",
+    "construction": "Fall 2029\u2013Fall 2030",
+    "warranty": "One-year correction period after completion",
+    "handover": [
+      "Commissioning and testing",
+      "Seasonal and load tuning",
+      "Facility staff training"
+    ]
+  },
+  "site": {
+    "name": "Behrend Fields",
+    "campus": "Penn State Behrend, Erie, Pennsylvania",
+    "anchorWGS84": null,
+    "boundaryGeoJSON": null,
+    "status": "Conceptual footprint; confirm coordinates and orientation against licensed aerial imagery and official campus map before implementation",
+    "protect": [
+      "Existing track and field",
+      "Adjacent athletic fields and paths",
+      "Pedestrian bridge access",
+      "Existing campus roads and parking"
+    ]
+  },
+  "schedule": {
+    "primary": "concept-four-year",
+    "baseline": "proposal-baseline",
+    "warning": "Four-year concept 2027\u20132030 is an illustrative alternative, not a revision to the written Fall 2029\u2013Fall 2030 proposal. Extended duration cost and feasibility are unvalidated."
+  }
+}

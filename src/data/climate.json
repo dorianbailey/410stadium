@@ -1,0 +1,122 @@
+{
+  "source": "https://www.weather.gov/cle/ERINormals",
+  "station": "Erie International Airport / USW00014860; proxy for Behrend, not on-site observations",
+  "period": "1991\u20132020",
+  "units": {
+    "temperature": "F",
+    "precipitation": "inches liquid equivalent",
+    "snowfall": "inches"
+  },
+  "annualSnowfall": 104.3,
+  "monthly": [
+    {
+      "month": 1,
+      "name": "January",
+      "highF": 35.2,
+      "lowF": 21.3,
+      "meanF": 28.2,
+      "snowIn": 31.8,
+      "precipIn": 3.41
+    },
+    {
+      "month": 2,
+      "name": "February",
+      "highF": 36.5,
+      "lowF": 21.4,
+      "meanF": 28.9,
+      "snowIn": 19.4,
+      "precipIn": 2.52
+    },
+    {
+      "month": 3,
+      "name": "March",
+      "highF": 44.3,
+      "lowF": 27.9,
+      "meanF": 36.1,
+      "snowIn": 14.5,
+      "precipIn": 3.08
+    },
+    {
+      "month": 4,
+      "name": "April",
+      "highF": 56.8,
+      "lowF": 38,
+      "meanF": 47.4,
+      "snowIn": 2.6,
+      "precipIn": 3.47
+    },
+    {
+      "month": 5,
+      "name": "May",
+      "highF": 68.3,
+      "lowF": 49.3,
+      "meanF": 58.8,
+      "snowIn": 0,
+      "precipIn": 3.5
+    },
+    {
+      "month": 6,
+      "name": "June",
+      "highF": 77.1,
+      "lowF": 59.4,
+      "meanF": 68.2,
+      "snowIn": 0,
+      "precipIn": 3.7
+    },
+    {
+      "month": 7,
+      "name": "July",
+      "highF": 81.1,
+      "lowF": 64.2,
+      "meanF": 72.7,
+      "snowIn": 0,
+      "precipIn": 3.33
+    },
+    {
+      "month": 8,
+      "name": "August",
+      "highF": 79.9,
+      "lowF": 63.2,
+      "meanF": 71.5,
+      "snowIn": 0,
+      "precipIn": 3.35
+    },
+    {
+      "month": 9,
+      "name": "September",
+      "highF": 73.7,
+      "lowF": 56.7,
+      "meanF": 65.2,
+      "snowIn": 0,
+      "precipIn": 4.32
+    },
+    {
+      "month": 10,
+      "name": "October",
+      "highF": 62.3,
+      "lowF": 46.3,
+      "meanF": 54.3,
+      "snowIn": 0.1,
+      "precipIn": 4.38
+    },
+    {
+      "month": 11,
+      "name": "November",
+      "highF": 50.5,
+      "lowF": 36.7,
+      "meanF": 43.6,
+      "snowIn": 9.6,
+      "precipIn": 3.75
+    },
+    {
+      "month": 12,
+      "name": "December",
+      "highF": 40.2,
+      "lowF": 28,
+      "meanF": 34.1,
+      "snowIn": 26.3,
+      "precipIn": 4.17
+    }
+  ],
+  "notice": "Monthly snowfall is accumulated precipitation, not snow depth. Daily simulations must be synthetic and explicitly labeled. Do not present as forecast."
+}
