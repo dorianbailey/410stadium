@@ -100,11 +100,11 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
       if (!p || reduced) {
         if (!p) {
           useTour.setState({ transition: `Moving to ${s.name}` });
-          await fadeVeil(1, 300);
+          await fadeVeil(1, 200);
         }
         walk.current?.setPose(s.position[0], s.position[1], s.position[2], look);
         if (!p) {
-          await fadeVeil(0, 300);
+          await fadeVeil(0, 200);
           useTour.setState({ transition: null });
         }
         return;
@@ -117,7 +117,7 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
       const inside = pose ? isIndoorPoint(pose.x, pose.y, pose.z) : false;
       if (inside && !reduced) {
         useTour.setState({ transition: 'Returning to the aerial view' });
-        await fadeVeil(1, 300);
+        await fadeVeil(1, 200);
       }
       const p = camera.position.clone();
       if (inside) p.y += 24;
@@ -130,7 +130,7 @@ export function TourScene({ model, reduced, lowPower, container, north }: Props)
         await c.setLookAt(p.x, p.y, p.z, p.x + dir.x * 10, p.y + dir.y * 10 - (inside ? 6 : 0), p.z + dir.z * 10, false);
         if (inside) {
           useTour.setState({ transition: null });
-          void fadeVeil(0, 350);
+          void fadeVeil(0, 230);
         }
         await rig.current?.preset('home');
       });

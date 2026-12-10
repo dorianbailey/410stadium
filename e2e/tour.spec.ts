@@ -111,8 +111,8 @@ test.describe('smooth movement (motion enabled)', () => {
     const samples: { x: number; z: number; yaw: number }[] = [];
     for (let i = 0; i < 40 && (await page.evaluate(() => (window as unknown as W).__tour.getState().traveling)); i++) {
       samples.push(await page.evaluate(() => ({ ...(window as unknown as W).__livePose })));
-      if (samples.length >= 10) break;
-      await page.waitForTimeout(700);
+      if (samples.length >= 6) break;
+      await page.waitForTimeout(450);
     }
     let checked = 0;
     let anchor = samples[0];

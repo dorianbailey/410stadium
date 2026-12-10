@@ -51,8 +51,8 @@ interface Props {
   pickRoot: THREE.Object3D;
 }
 
-const WALK = 2.4; // m/s, normal walking speed (brisk; the stadium is large)
-const RUN = 4.8; // m/s with Shift
+const WALK = 3.6; // m/s, normal walking speed (quick; the stadium is large)
+const RUN = 7.2; // m/s with Shift
 const PITCH = THREE.MathUtils.degToRad(70);
 
 function levelFor(y: number): Level {
@@ -155,7 +155,7 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
         c1.y = Math.max(p0.y, p1.y + 18);
         const c2 = p1.clone().addScaledVector(back, indoor ? 6 : 10);
         c2.y = p1.y + (indoor ? 6 : 9);
-        const dur = THREE.MathUtils.clamp(p0.distanceTo(p1) / 45, 1.8, 3.4);
+        const dur = THREE.MathUtils.clamp(p0.distanceTo(p1) / 67.5, 1.2, 2.3);
         flight.current = { t: 0, dur, p0, c1, c2, p1, q0: camera.quaternion.clone(), q1, end, indoor, label, fadeT: 0, resolve };
         useTour.setState({ traveling: true });
       }),
@@ -312,7 +312,7 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
         if (f.indoor) {
           // Fade in, move inside, fade out.
           f.fadeT += dt;
-          const F = 0.35;
+          const F = 0.25;
           if (f.fadeT < F) setVeil(f.fadeT / F);
           else {
             if (P.x !== f.end.x || P.z !== f.end.z || P.y !== f.end.y) {
@@ -320,9 +320,9 @@ export const WalkController = forwardRef<WalkHandle, Props>(function WalkControl
               camY.current = null;
               useTour.setState({ transition: f.label });
             }
-            setVeil(Math.max(0, 1 - (f.fadeT - F - 0.25) / F));
+            setVeil(Math.max(0, 1 - (f.fadeT - F - 0.17) / F));
           }
-          if (f.fadeT < 2 * F + 0.25) return;
+          if (f.fadeT < 2 * F + 0.17) return;
         }
         flight.current = null;
         setVeil(0);

@@ -9,22 +9,22 @@
 import { SMOOTH_STEP, segmentWalkable, surfaceFrom, walkSurfacesAt, type PathPoint } from './navGraph';
 
 export const GUIDE = {
-  accel: 4.0, // m/s², both speeding up and braking
-  slope: 2.0, // m/s on stairs and ramps
-  door: 2.8, // m/s through doorways
-  cornerMin: 1.5, // m/s through the sharpest turns
-  creep: 0.2, // m/s minimum while approaching a stop, so arrival is guaranteed
-  maxTurn: 2.8, // rad/s, heading change limit (about 160°/s)
+  accel: 9.0, // m/s², both speeding up and braking
+  slope: 3.0, // m/s on stairs and ramps
+  door: 4.2, // m/s through doorways
+  cornerMin: 2.25, // m/s through the sharpest turns
+  creep: 0.3, // m/s minimum while approaching a stop, so arrival is guaranteed
+  maxTurn: 4.2, // rad/s, heading change limit (about 240°/s)
   turnInPlace: 0.45, // rad: larger heading errors are corrected before moving off
   lookAhead: 3.2, // m along the route
   sample: 0.3, // m between speed-limit samples
-  fade: 0.35, // s, elevator door fade
-  ride: 1.4, // s, elevator travel while faded
+  fade: 0.25, // s, elevator door fade
+  ride: 0.95, // s, elevator travel while faded
 };
 
 /** Cruise speed for a guided transfer of a given route length (m/s). */
 export function guidedCruise(length: number): number {
-  return Math.max(2.4, Math.min(5.2, length / 7));
+  return Math.max(3.6, Math.min(7.8, (length * 1.5) / 7));
 }
 
 interface Leg {
@@ -163,7 +163,7 @@ export function tidyPath(path: PathPoint[]): PathPoint[] {
 }
 
 /** Legs longer than this are shortened (guided transfers only). */
-export const HOP = { over: 60, keepStart: 10, keepEnd: 24, fade: 0.35, hold: 0.2 };
+export const HOP = { over: 60, keepStart: 10, keepEnd: 24, fade: 0.25, hold: 0.13 };
 
 /** Split a validated path at elevator links and precompute speed limits. */
 export function planRoute(rawPath: PathPoint[], cruise: number, opts: { compress?: boolean } = {}): Route {
@@ -263,7 +263,9 @@ export function stepRoute(r: Route, P: Pose, dt: number): StepResult {
     const ride = r.rides[r.leg];
     r.t += dt;
     const T = GUIDE.fade * 2 + GUIDE.ride;
-    const k = clamp((r.t - GUIDE.fade) / GUIDE.ride, 0, 1);
+    // Finish moving 0.15 s before the fade-out starts, so the last position change always happens
+    // under a full veil, even with frame times up to the 0.1 s step clamp.
+    const k = clamp((r.t - GUIDE.fade) / Math.max(0.2, GUIDE.ride - 0.15), 0, 1);
     const e = smooth(k);
     P.x = ride.from.x + (ride.to.x - ride.from.x) * e;
     P.z = ride.from.z + (ride.to.z - ride.from.z) * e;
