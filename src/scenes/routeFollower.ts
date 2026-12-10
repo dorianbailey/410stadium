@@ -9,22 +9,22 @@
 import { SMOOTH_STEP, segmentWalkable, surfaceFrom, walkSurfacesAt, type PathPoint } from './navGraph';
 
 export const GUIDE = {
-  accel: 1.4, // m/s², both speeding up and braking
-  slope: 0.9, // m/s on stairs and ramps
-  door: 1.25, // m/s through doorways
-  cornerMin: 0.7, // m/s through the sharpest turns
-  creep: 0.12, // m/s minimum while approaching a stop, so arrival is guaranteed
-  maxTurn: 1.6, // rad/s, heading change limit (about 92°/s)
+  accel: 4.0, // m/s², both speeding up and braking
+  slope: 2.0, // m/s on stairs and ramps
+  door: 2.8, // m/s through doorways
+  cornerMin: 1.5, // m/s through the sharpest turns
+  creep: 0.2, // m/s minimum while approaching a stop, so arrival is guaranteed
+  maxTurn: 2.8, // rad/s, heading change limit (about 160°/s)
   turnInPlace: 0.45, // rad: larger heading errors are corrected before moving off
-  lookAhead: 2.8, // m along the route
+  lookAhead: 3.2, // m along the route
   sample: 0.3, // m between speed-limit samples
-  fade: 0.45, // s, elevator door fade
-  ride: 2.2, // s, elevator travel while faded
+  fade: 0.35, // s, elevator door fade
+  ride: 1.4, // s, elevator travel while faded
 };
 
 /** Cruise speed for a guided transfer of a given route length (m/s). */
 export function guidedCruise(length: number): number {
-  return Math.max(1.4, Math.min(3.2, length / 10));
+  return Math.max(2.4, Math.min(5.2, length / 7));
 }
 
 interface Leg {

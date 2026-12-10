@@ -51,8 +51,8 @@ interface Props {
   pickRoot: THREE.Object3D;
 }
 
-const WALK = 1.5; // m/s, normal walking speed
-const RUN = 3.2;
+const WALK = 2.4; // m/s, normal walking speed (brisk; the stadium is large)
+const RUN = 4.8; // m/s with Shift
 const PITCH = THREE.MathUtils.degToRad(70);
 
 function levelFor(y: number): Level {

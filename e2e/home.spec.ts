@@ -63,7 +63,9 @@ test('header links switch pages without a loading spinner once the site has sett
     ['Review proposal', /Penn State Behrend Multi-Sport Stadium/],
   ] as const) {
     await page.locator('.site-header').getByRole('link', { name, exact: true }).click();
-    await expect(page.locator('main h1')).toHaveText(heading, { timeout: 3000 });
+    // Generous timeout: CI renders 3D in software at about 1 frame per second. The point of this
+    // test is that the old page stays up until the new one is ready (no spinner in between).
+    await expect(page.locator('main h1')).toHaveText(heading, { timeout: 20_000 });
   }
   expect(await page.evaluate(() => (window as unknown as { __sawSpinner: boolean }).__sawSpinner)).toBe(false);
 });

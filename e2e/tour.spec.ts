@@ -92,8 +92,9 @@ test.describe('smooth movement (motion enabled)', () => {
       .toBe(true);
     // Start a guided transfer and sample the pose while it walks
     // Do not await the transfer itself (goTo resolves on arrival).
+    // A longer trip (concourse to the accessible platform, via the ramp) leaves time to sample and skip.
     await page.evaluate(() => {
-      void (window as unknown as W).__tourGo('concessions');
+      void (window as unknown as W).__tourGo('accessible');
     });
     await expect.poll(() => page.evaluate(() => (window as unknown as W).__tour.getState().traveling), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole('button', { name: 'Skip to stop ›' })).toBeVisible();
@@ -130,7 +131,7 @@ test.describe('smooth movement (motion enabled)', () => {
     await page.getByRole('button', { name: 'Skip to stop ›' }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as W).__tour.getState().traveling), { timeout: 30_000 }).toBe(false);
     const end = await page.evaluate(() => ({ ...(window as unknown as W).__livePose }));
-    expect(Math.hypot(end.x - -55.2, end.z - 8.0)).toBeLessThan(0.1);
+    expect(Math.hypot(end.x - -41.0, end.z - 1.0)).toBeLessThan(0.1);
     await expect(page.locator('.feature-hotspot').first()).toBeAttached();
     expect(errors, errors.join('\n')).toEqual([]);
   });
