@@ -11,9 +11,9 @@ const SIZES = [
 for (const s of SIZES) {
   test(`no horizontal overflow at ${s.w}×${s.h}`, async ({ page }) => {
     await page.setViewportSize({ width: s.w, height: s.h });
-    for (const r of ['', '#/construction', '#/financials', '#/financials?cat=seating', '#/why-je-dunn', '#/proposal', '#/sources', '#/privacy', '#/tour', '#/tour?stop=press']) {
+    for (const r of ['', 'construction', 'financials', 'financials?cat=seating', 'why-je-dunn', 'proposal', 'sources', 'privacy', 'tour', 'tour?stop=press']) {
       await page.goto('./' + r);
-      if (['', '#/construction', '#/tour'].includes(r)) await waitViewer(page);
+      if (['', 'construction', 'tour'].includes(r)) await waitViewer(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `route ${r}`).toBeLessThanOrEqual(1);
       // On phones, content wider than the screen makes the browser zoom the whole page out:
@@ -25,7 +25,7 @@ for (const s of SIZES) {
 
 test('mobile tour: stop details below the viewer, touch pad present', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#/tour?stop=field');
+  await page.goto('./tour?stop=field');
   await waitViewer(page);
   await expect(page.locator('.stop-card h2')).toHaveText('Playing surface');
   await expect(page.getByRole('button', { name: 'Move forward' })).toBeVisible();

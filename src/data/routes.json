@@ -1,0 +1,10 @@
+[
+  { "path": "/", "title": "Behrend Stadium — JE Dunn concept proposal", "module": "src/pages/Home.tsx" },
+  { "path": "/construction", "title": "Construction time machine — Behrend Stadium", "module": "src/pages/Construction.tsx" },
+  { "path": "/tour", "title": "Virtual tour — Behrend Stadium", "module": "src/pages/Tour.tsx" },
+  { "path": "/why-je-dunn", "title": "Why JE Dunn — Behrend Stadium", "module": "src/pages/WhyJEDunn.tsx" },
+  { "path": "/financials", "title": "Financials — Behrend Stadium", "module": "src/pages/Financials.tsx" },
+  { "path": "/proposal", "title": "Final proposal — Behrend Stadium", "module": "src/pages/Proposal.tsx" },
+  { "path": "/sources", "title": "Sources & assumptions — Behrend Stadium", "module": "src/pages/Sources.tsx" },
+  { "path": "/privacy", "title": "Privacy Policy — Behrend Stadium", "module": "src/pages/Privacy.tsx" }
+]

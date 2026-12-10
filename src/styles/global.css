@@ -2524,3 +2524,43 @@ figure.snow-chart {
 .policy code {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Page-change progress bar (only if the next page's code is still loading) ---------- */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  height: 3px;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: #6cace4;
+}
+.route-progress[data-active='true'] {
+  animation: route-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms forwards;
+}
+@keyframes route-progress {
+  0% {
+    opacity: 1;
+    width: 0;
+  }
+  10% {
+    width: 45%;
+  }
+  100% {
+    opacity: 1;
+    width: 92%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-progress[data-active='true'] {
+    animation: route-progress-static 0s 150ms forwards;
+  }
+  @keyframes route-progress-static {
+    to {
+      opacity: 1;
+      width: 100%;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { prefetchPage } from '../app/pages';
 
 const NAV = [
   { to: '/construction', label: 'Construction' },
@@ -18,6 +19,13 @@ export function ProjectMark() {
     </svg>
   );
 }
+
+/** Start loading a page's code as soon as the visitor shows intent to open it. */
+const intent = (to: string) => ({
+  onPointerEnter: () => prefetchPage(to),
+  onFocus: () => prefetchPage(to),
+  onTouchStart: () => prefetchPage(to),
+});
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -47,13 +55,13 @@ export function Header() {
           <ul>
             {NAV.map((n) => (
               <li key={n.to}>
-                <NavLink to={n.to} className={({ isActive }) => (isActive ? 'active' : '')}>
+                <NavLink to={n.to} className={({ isActive }) => (isActive ? 'active' : '')} {...intent(n.to)}>
                   {n.label}
                 </NavLink>
               </li>
             ))}
           </ul>
-          <Link to="/proposal" className="btn btn--accent header-cta">
+          <Link to="/proposal" className="btn btn--accent header-cta" {...intent('/proposal')}>
             Review proposal
           </Link>
         </nav>

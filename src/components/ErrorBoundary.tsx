@@ -18,7 +18,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; fallback?: R
             <p>The rest of the proposal is still available. You can retry, or use the links below.</p>
             <p>
               <button className="btn btn--primary" onClick={() => this.setState({ error: null })}>Retry</button>{' '}
-              <a className="btn" href="#/financials">Financials</a> <a className="btn" href="#/proposal">Final proposal</a>
+              <a className="btn" href="/financials">Financials</a> <a className="btn" href="/proposal">Final proposal</a>
             </p>
           </div>
         )

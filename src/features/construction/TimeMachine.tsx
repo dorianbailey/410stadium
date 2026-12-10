@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigation, useSearchParams } from 'react-router-dom';
 import { useViewer } from '../../state/viewerState';
 import { sceneStateFrom, useSimulation } from '../../state/useSimulation';
 import { ViewerShell, usePrefersReducedMotion, isLowPower } from '../../scenes/ViewerShell';
@@ -23,13 +23,15 @@ import type { GroupId } from '../../domain/types';
 /** Read & write ?m=&weather=&coord=&focus= so states are deep-linkable. Invalid values fall back. */
 function useUrlState() {
   const [params, setParams] = useSearchParams();
+  // While the router is switching pages, writing ?m= here would replace (cancel) that navigation.
+  const navigating = useNavigation().state !== 'idle';
   const st = useViewer();
   const key = params.toString();
   // Apply URL → state whenever the query changes (also for same-route navigation).
   useEffect(() => {
     // During fast scrubbing, a render can still carry a query this hook already replaced.
     // Only apply the query the address bar actually shows, so a stale echo can't rewind the month.
-    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '').toString();
+    const live = new URLSearchParams(window.location.search).toString();
     if (live !== key) return;
     const s = useViewer.getState();
     const m = Number(params.get('m'));
@@ -49,8 +51,8 @@ function useUrlState() {
   // State → URL (replace, never during playback).
   useEffect(() => {
     const cur = useViewer.getState(); // live state: the URL→state effect may have just updated it
-    if (cur.playing) return;
-    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    if (cur.playing || navigating) return;
+    const live = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(live);
     next.delete('scenario'); // there is a single proposed schedule; drop the legacy parameter
     next.set('m', String(cur.month));
@@ -59,7 +61,7 @@ function useUrlState() {
     else next.delete('coord');
     if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [st.month, st.weather, st.layers.coordination, st.playing]);
+  }, [st.month, st.weather, st.layers.coordination, st.playing, navigating]);
 }
 
 const TABS = [
@@ -112,7 +114,7 @@ function InfoTabs({ id, children }: { id: string; children: Record<TabId, React.
 }
 
 export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
-  const initialHash = useRef(window.location.hash);
+  const initialSearch = useRef(window.location.search);
   useUrlState();
   const v = useViewer();
   const { result, snapshot } = useSimulation();
@@ -159,7 +161,7 @@ export function TimeMachine({ variant }: { variant: 'hero' | 'full' }) {
 
   // Hero: start on the completed design (fall 2030) unless a deep link chose a month.
   useEffect(() => {
-    if (variant === 'hero' && !/[?&]m=/.test(initialHash.current) && useViewer.getState().month === 0) useViewer.getState().set({ month: 45 });
+    if (variant === 'hero' && !/[?&]m=/.test(initialSearch.current) && useViewer.getState().month === 0) useViewer.getState().set({ month: 45 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

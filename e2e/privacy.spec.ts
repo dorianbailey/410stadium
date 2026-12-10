@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test';
 import { waitViewer } from './helpers';
 
 test('privacy policy is linked from the footer and states the key terms', async ({ page }) => {
-  await page.goto('./#/financials');
+  await page.goto('./financials');
   await page.locator('.footer-legal').getByRole('link', { name: 'Privacy Policy' }).click();
-  await expect(page).toHaveURL(/#\/privacy$/);
+  await expect(page).toHaveURL(/\/privacy$/);
   await expect(page).toHaveTitle('Privacy Policy — Behrend Stadium');
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
   await expect(page.locator('.policy-meta')).toContainText('Effective date: December 5, 2026');
@@ -22,12 +22,12 @@ test('the site makes no third-party requests and stores nothing in the browser',
     const u = r.url();
     if (!u.startsWith('data:') && !u.startsWith('blob:') && new URL(u).origin !== origin) offsite.push(u);
   });
-  for (const r of ['', '#/construction?m=21&weather=heavy', '#/tour?stop=press', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources', '#/privacy']) {
+  for (const r of ['', 'construction?m=21&weather=heavy', 'tour?stop=press', 'financials', 'why-je-dunn', 'proposal', 'sources', 'privacy']) {
     await page.goto('./' + r);
-    if (['', '#/construction?m=21&weather=heavy', '#/tour?stop=press'].includes(r)) await waitViewer(page);
+    if (['', 'construction?m=21&weather=heavy', 'tour?stop=press'].includes(r)) await waitViewer(page);
   }
   // The classroom accept button sends nothing.
-  await page.goto('./#/proposal');
+  await page.goto('./proposal');
   await page.getByRole('button', { name: /Accept the proposal/ }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(offsite).toEqual([]);

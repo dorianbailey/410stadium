@@ -35,11 +35,35 @@ test('demo route steps drive the time machine', async ({ page }) => {
 });
 
 test('accept-proposal demonstration collects nothing and is clearly labeled', async ({ page }) => {
-  await page.goto('./#/proposal');
+  await page.goto('./proposal');
   await page.getByRole('button', { name: /Accept the proposal/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Classroom demonstration only');
   await expect(dialog.locator('input, textarea, form')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+test('header links switch pages without a loading spinner once the site has settled', async ({ page }) => {
+  await page.goto('./');
+  await waitViewer(page);
+  // Let idle prefetching fetch the other pages' code.
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => {
+    (window as unknown as { __sawSpinner: boolean }).__sawSpinner = false;
+    new MutationObserver(() => {
+      if (document.querySelector('main .loading-state')) (window as unknown as { __sawSpinner: boolean }).__sawSpinner = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  for (const [name, heading] of [
+    ['Why JE Dunn', /The right fit for a strict budget/],
+    ['Financials', /Where the \$43\.5 million goes/],
+    ['Construction', /Watch Behrend Fields become a stadium/],
+    ['Review proposal', /Penn State Behrend Multi-Sport Stadium/],
+  ] as const) {
+    await page.locator('.site-header').getByRole('link', { name, exact: true }).click();
+    await expect(page.locator('main h1')).toHaveText(heading, { timeout: 3000 });
+  }
+  expect(await page.evaluate(() => (window as unknown as { __sawSpinner: boolean }).__sawSpinner)).toBe(false);
 });

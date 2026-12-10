@@ -118,7 +118,7 @@ export function ViewerShell({ label, mode, className, children, overlay, contain
         shadows={!lowPower}
         dpr={dpr}
         camera={{ fov: 50, near: 0.8, far: 5000, position: [150, 92, 168] }}
-        gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
         onCreated={onCreated}
         frameloop="always"
       >

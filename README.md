@@ -6,11 +6,11 @@ An interactive classroom sales proposal: **JE Dunn Construction** presenting a 3
 
 ## What it does
 
-- **Construction time machine** (home page and `#/construction`): scrub all 48 months of the proposed four-year schedule, January 2027 to December 2030, on one procedural 3D model. A dependency-aware schedule engine and deterministic synthetic Erie weather drive what you see, following the proposal's scope for each year: 2027 surveying, mobilization, grading, drainage and early foundations; 2028 foundation completion, underground utilities, structural steel and grandstands; 2029 enclosure, roofing, building systems and interior construction; 2030 locker rooms, concessions, seating, playing surface, testing and staff training, with the Fall 2030 opening and closeout by year-end. Compare normal, heavy lake-effect and mild winters.
+- **Construction time machine** (home page and `/construction`): scrub all 48 months of the proposed four-year schedule, January 2027 to December 2030, on one procedural 3D model. A dependency-aware schedule engine and deterministic synthetic Erie weather drive what you see, following the proposal's scope for each year: 2027 surveying, mobilization, grading, drainage and early foundations; 2028 foundation completion, underground utilities, structural steel and grandstands; 2029 enclosure, roofing, building systems and interior construction; 2030 locker rooms, concessions, seating, playing surface, testing and staff training, with the Fall 2030 opening and closeout by year-end. Compare normal, heavy lake-effect and mild winters.
 - **Playing surface:** set up primarily for football — white yard lines, hash marks and numbers, navy end zones lettered BEHREND, an original BEHREND midfield mark and yellow goalposts on both end lines — with soccer lines in yellow and portable soccer goals stowed behind the end lines. All lettering is original; no university logos or mascots are used.
-- **Virtual tour** (`#/tour`): the same model in its completed state. Aerial orbit, a smooth descent to 15 stops, guided walking along collision-checked routes (the camera faces where it is going, slows for corners, doorways, stairs and ramps, and rides the elevator behind a fade), free walk mode (WASD/arrows, drag to look, optional mouse look, click-to-move, on-screen touch pad) and a floor-plan mini-map.
+- **Virtual tour** (`/tour`): the same model in its completed state. Aerial orbit, a smooth descent to 15 stops, guided walking along collision-checked routes (the camera faces where it is going, slows for corners, doorways, stairs and ramps, and rides the elevator behind a fade), free walk mode (WASD/arrows, drag to look, optional mouse look, click-to-move, on-screen touch pad) and a floor-plan mini-map.
 - **Why JE Dunn**, **Financials**, **Final proposal**, **Sources & assumptions** pages, with in-line citations to JE Dunn, NWS, OSHA, ACI and Penn State pages.
-- **Privacy Policy** (`#/privacy`, linked in every page footer): the site collects no personal data, uses no cookies, browser storage, analytics or third-party resources, and sells or shares nothing; GitHub Pages' own security logging is disclosed. `src/tests/privacy.test.ts` and `e2e/privacy.spec.ts` fail if the code stops matching the policy.
+- **Privacy Policy** (`/privacy`, linked in every page footer): the site collects no personal data, uses no cookies, browser storage, analytics or third-party resources, and sells or shares nothing; GitHub Pages' own security logging is disclosed. `src/tests/privacy.test.ts` and `e2e/privacy.spec.ts` fail if the code stops matching the policy.
 
 ## Quick start
 
@@ -49,7 +49,7 @@ Classroom backup: if the network fails, run `npm run build && npm run preview` o
 
 ## Deep links
 
-`#/construction?m=0..47&weather=normal|heavy|mild&coord=1&focus=<group>` · `#/tour?stop=<id>&mode=walk&budget=<category>` · `#/financials?cat=<category>`. Invalid values fall back safely.
+`/construction?m=0..47&weather=normal|heavy|mild&coord=1&focus=<group>` · `/tour?stop=<id>&mode=walk&budget=<category>` · `/financials?cat=<category>`. Invalid values fall back safely. Links from before December 10, 2026 (`/#/construction?m=21`) are rewritten to the clean form on load.
 
 ## Deployment
 

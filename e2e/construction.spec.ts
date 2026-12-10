@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { collectErrors, waitViewer } from './helpers';
 
 test('deep link sets month and weather; invalid params fall back; legacy schedule parameter is dropped', async ({ page }) => {
-  await page.goto('./#/construction?scenario=baseline&m=30&weather=heavy');
+  await page.goto('./construction?scenario=baseline&m=30&weather=heavy');
   await waitViewer(page);
   await expect(page.getByRole('slider', { name: 'Construction month' })).toHaveValue('30');
   await expect(page.getByRole('button', { name: 'Heavy snow' })).toHaveAttribute('aria-pressed', 'true');
@@ -11,7 +11,7 @@ test('deep link sets month and weather; invalid params fall back; legacy schedul
   await expect(page.locator('.tm-caption').first()).toContainText('Proposed schedule: January 2027 – December 2030');
   // The construction view doesn't tag the stadium itself; it's the subject on screen.
   await expect(page.getByText('Behrend Fields · proposed stadium')).toHaveCount(0);
-  await page.goto('./#/construction?m=999&weather=sunny');
+  await page.goto('./construction?m=999&weather=sunny');
   await waitViewer(page);
   const v = await page.getByRole('slider', { name: 'Construction month' }).inputValue();
   expect(Number(v)).toBeGreaterThanOrEqual(0);
@@ -20,7 +20,7 @@ test('deep link sets month and weather; invalid params fall back; legacy schedul
 
 test('slider keyboard, prev/next, years, play/pause stopping at the end', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('./#/construction?m=10&weather=normal');
+  await page.goto('./construction?m=10&weather=normal');
   await waitViewer(page);
   const slider = page.getByRole('slider', { name: 'Construction month' });
   await slider.focus();
@@ -48,7 +48,7 @@ test('slider keyboard, prev/next, years, play/pause stopping at the end', async 
 });
 
 test('weather switch changes the simulated state; reverse scrub restores it; panel shows the proposal scope for the year', async ({ page }) => {
-  await page.goto('./#/construction?m=20&weather=normal');
+  await page.goto('./construction?m=20&weather=normal');
   await waitViewer(page);
   const panel = page.locator('.phase-panel');
   await expect(panel).toContainText('2028 in the proposal: Foundation completion, underground utilities, structural steel and grandstands.');
@@ -63,7 +63,7 @@ test('weather switch changes the simulated state; reverse scrub restores it; pan
   await page.getByRole('button', { name: 'Heavy snow' }).click();
   await expect.poll(() => page.locator('.weather-panel').innerText()).not.toBe(normalFeb);
   // Heavy winter: January 2028 holds exterior work
-  await page.goto('./#/construction?m=12&weather=heavy');
+  await page.goto('./construction?m=12&weather=heavy');
   await waitViewer(page);
   await expect(page.locator('.weather-panel')).toContainText('synthetic');
   await expect(page.locator('.weather-panel')).toContainText('31.8 in');
@@ -71,7 +71,7 @@ test('weather switch changes the simulated state; reverse scrub restores it; pan
 });
 
 test('before/after uses the same camera and labels the comparison', async ({ page }) => {
-  await page.goto('./#/construction?m=30&weather=normal');
+  await page.goto('./construction?m=30&weather=normal');
   await waitViewer(page);
   await page.getByText('More controls').click();
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
@@ -83,7 +83,7 @@ test('before/after uses the same camera and labels the comparison', async ({ pag
 });
 
 test('construction page shows the proposal’s year-by-year schedule, gantt, winter matrix, snow table and risk register', async ({ page }) => {
-  await page.goto('./#/construction');
+  await page.goto('./construction');
   await expect(page.getByRole('heading', { name: 'Four-year construction schedule (2027–2030)' })).toBeVisible();
   const cards = page.locator('.year-card');
   await expect(cards).toHaveCount(4);
@@ -107,7 +107,7 @@ test('construction page shows the proposal’s year-by-year schedule, gantt, win
 });
 
 test('no superseded schedule wording on any page', async ({ page }) => {
-  for (const r of ['', '#/construction', '#/tour', '#/financials', '#/why-je-dunn', '#/proposal', '#/sources']) {
+  for (const r of ['', 'construction', 'tour', 'financials', 'why-je-dunn', 'proposal', 'sources']) {
     await page.goto('./' + r);
     await expect(page.locator('main')).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/Fall 2029|written proposal baseline|illustrative alternative|Four-year concept|Two schedules/i);

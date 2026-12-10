@@ -1,14 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Relative base: the same build works at the custom domain root (https://410stadium.com/) and at
-// the GitHub Pages project path (https://<owner>.github.io/410stadium/), because routing uses hashes.
+// Served from the domain root (https://410stadium.com/) with clean URLs such as /construction,
+// so asset paths are absolute. The old project address (dorianbailey.github.io/410stadium/)
+// is redirected to the custom domain by GitHub Pages.
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react()],
   build: {
     target: 'es2022',
     sourcemap: false,
+    manifest: true, // read by scripts/route-pages.mjs to preload each page's code
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {

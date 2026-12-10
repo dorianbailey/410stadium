@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('itemized table sums to $43.5M with reserve once, $1.5M headroom, no permits', async ({ page }) => {
-  await page.goto('./#/financials');
+  await page.goto('./financials');
   const rows = page.locator('table').filter({ hasText: 'Proposed allocation' }).locator('tbody tr');
   await expect(rows).toHaveCount(10);
   const amounts = await rows.locator('td.num:nth-of-type(2)').allInnerTexts();
@@ -15,7 +15,7 @@ test('itemized table sums to $43.5M with reserve once, $1.5M headroom, no permit
 });
 
 test('selecting a category updates detail, URL and links into the 3D model', async ({ page }) => {
-  await page.goto('./#/financials');
+  await page.goto('./financials');
   await page.getByRole('button', { name: /Athletic Facilities & Playing Surface/ }).click();
   await expect(page).toHaveURL(/cat=athletics/);
   await expect(page.getByRole('heading', { name: /Athletic Facilities & Playing Surface — \$6,000,000/ })).toBeVisible();
@@ -23,7 +23,7 @@ test('selecting a category updates detail, URL and links into the 3D model', asy
 });
 
 test('why JE Dunn shows three project-specific FABs with sources and caveats', async ({ page }) => {
-  await page.goto('./#/why-je-dunn');
+  await page.goto('./why-je-dunn');
   await expect(page.locator('.fab')).toHaveCount(3);
   await expect(page.getByText('Target Value Delivery', { exact: false }).first()).toBeVisible();
   await expect(page.getByText(/first work-in-place observations/i).first()).toBeVisible();
@@ -38,7 +38,7 @@ test('why JE Dunn shows three project-specific FABs with sources and caveats', a
 });
 
 test('sources page states the schedule, location, geographic confidence and synthetic weather', async ({ page }) => {
-  await page.goto('./#/sources');
+  await page.goto('./sources');
   await expect(page.getByText(/January 2027 through December 2030, with a target opening in Fall 2030/).first()).toBeVisible();
   await expect(page.getByText(/northwestern side of campus, south of the Bayfront Connector and north of the existing track and field facility/).first()).toBeVisible();
   await expect(page.getByText(/not georeferenced/i).first()).toBeVisible();
@@ -47,7 +47,7 @@ test('sources page states the schedule, location, geographic confidence and synt
 });
 
 test('final proposal page matches the written proposal’s terms, schedule, location and close', async ({ page }) => {
-  await page.goto('./#/proposal');
+  await page.goto('./proposal');
   const terms = page.getByRole('region', { name: 'Revised contract terms' });
   await expect(terms).toContainText('Fixed proposed price of $43,500,000');
   await expect(terms).toContainText('Full payment due upon signing.');

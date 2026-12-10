@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigation, useSearchParams } from 'react-router-dom';
 import { ViewerShell, usePrefersReducedMotion, isLowPower } from '../scenes/ViewerShell';
 import { ViewerHUD } from '../scenes/ViewerHUD';
 import { TourHotspots, TourScene } from '../features/tour/TourScene';
@@ -53,6 +53,8 @@ export default function Tour() {
   const t = useTour();
   const v = useViewer();
   const [params, setParams] = useSearchParams();
+  // Don't write ?stop= while the router is switching pages (it would cancel that navigation).
+  const navigating = useNavigation().state !== 'idle';
   const reduced = usePrefersReducedMotion();
   const lowPower = isLowPower();
   const container = useRef<HTMLDivElement>(null);
@@ -100,16 +102,16 @@ export default function Tour() {
   }, [stopParam, ready]);
   // Reflect the selected stop in the URL.
   useEffect(() => {
-    if (!ready || !linkApplied.current) return;
+    if (!ready || !linkApplied.current || navigating) return;
     // Build from the live URL (router state can lag a store update within the same commit).
-    const live = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    const live = new URLSearchParams(window.location.search);
     const next = new URLSearchParams(live);
     if (t.stopId) next.set('stop', t.stopId);
     if (t.mode !== 'aerial') next.set('mode', t.mode);
     else next.delete('mode');
     if (next.toString() !== live.toString()) setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t.stopId, t.mode, ready]);
+  }, [t.stopId, t.mode, ready, navigating]);
   // Escape: close help, else leave eye level (pointer lock is released by the browser first).
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

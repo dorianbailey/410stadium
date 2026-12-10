@@ -7,7 +7,7 @@ const STOPS = ['arrival', 'concourses', 'concessions', 'restrooms', 'accessible'
 
 test('all 15 stops are reachable from the list with eye-level cameras on walkable floors', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('./#/tour');
+  await page.goto('./tour');
   await waitViewer(page);
   const items = page.locator('.stop-list button');
   await expect(items).toHaveCount(15);
@@ -27,7 +27,7 @@ test('all 15 stops are reachable from the list with eye-level cameras on walkabl
 });
 
 test('walk mode moves with the keyboard, is blocked by walls, Escape exits to aerial', async ({ page }) => {
-  await page.goto('./#/tour?stop=concourses');
+  await page.goto('./tour?stop=concourses');
   await waitViewer(page);
   await expect(page).toHaveURL(/stop=concourses/);
   await page.waitForTimeout(800);
@@ -58,18 +58,18 @@ test('walk mode moves with the keyboard, is blocked by walls, Escape exits to ae
 });
 
 test('budget highlight, build-phase link and mini-map work', async ({ page }) => {
-  await page.goto('./#/tour?stop=west-stands&budget=seating');
+  await page.goto('./tour?stop=west-stands&budget=seating');
   await waitViewer(page);
   await expect(page.locator('.stop-card h2')).toHaveText('West grandstand');
   await expect(page.getByRole('button', { name: /Clear highlight/ })).toBeVisible();
   await expect(page.getByLabel('Floor plan mini-map')).toBeVisible();
   await page.getByRole('link', { name: 'See how this was built' }).click();
-  await expect(page).toHaveURL(/#\/construction\?.*focus=structure\.risers/);
+  await expect(page).toHaveURL(/\/construction\?.*focus=structure\.risers/);
   await waitViewer(page);
 });
 
 test('help overlay opens and closes with Escape', async ({ page }) => {
-  await page.goto('./#/tour');
+  await page.goto('./tour');
   await waitViewer(page);
   await page.getByRole('button', { name: 'Controls help' }).click();
   await expect(page.getByRole('dialog', { name: 'Tour controls' })).toBeVisible();
@@ -82,7 +82,7 @@ test.describe('smooth movement (motion enabled)', () => {
   test('aerial descends to eye level; guided transfers face the way they move, hide hotspots, and can be skipped', async ({ page }) => {
     test.setTimeout(180_000);
     const errors = collectErrors(page);
-    await page.goto('./#/tour');
+    await page.goto('./tour');
     await waitViewer(page);
     type W = { __livePose: { x: number; z: number; yaw: number; eye: boolean }; __tour: { getState: () => { traveling: boolean; mode: string } }; __tourGo: (id: string) => void };
     await page.evaluate(() => (window as unknown as W).__tourGo('concourses'));
@@ -137,7 +137,7 @@ test.describe('smooth movement (motion enabled)', () => {
 });
 
 test('aerial view keeps markers readable: context labels off by default, overlapping stop markers merged', async ({ page }) => {
-  await page.goto('./#/tour');
+  await page.goto('./tour');
   await waitViewer(page);
   await page.waitForTimeout(800);
   await expect(page.locator('.map-label')).toHaveCount(0);
